@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="880" height="560">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+    <style>
+      .t-title { font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .t-layer { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .t-sub   { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #334155; }
+      .t-code  { font-family: "Courier New", monospace; font-size: 10px; font-weight: 700; fill: #0369a1; }
+      .t-note  { font-family: Arial, Helvetica, sans-serif; font-size: 10px; font-style: italic; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect width="880" height="560" fill="#ffffff"/>
+  <text x="440" y="26" text-anchor="middle" class="t-title">OmniShare 7-Layer Transport-Independent Android Architecture</text>
+
+  <!-- Layer 1 -->
+  <rect x="30" y="42" width="560" height="54" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="44" y="62" class="t-layer">Layer 1: Presentation &amp; UI (Jetpack Compose, Material 3, StateFlow, ViewModel)</text>
+  <text x="44" y="80" class="t-sub">Home • Wi-Fi Direct PoC / Discovery • QR Pairing • Transfer Progress • History • Diagnostics</text>
+
+  <!-- Layer 2 -->
+  <rect x="30" y="110" width="560" height="54" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="44" y="130" class="t-layer">Layer 2: Discovery &amp; Out-of-Band Pairing (discovery/qr, discovery/bluetooth)</text>
+  <text x="44" y="148" class="t-sub">CameraX Pairing QR Scanner • ZXing QR Generator • Ephemeral Session Token &amp; Cert Pin Exchange</text>
+
+  <!-- Layer 3 -->
+  <rect x="30" y="178" width="560" height="58" rx="6" fill="#ecfeff" stroke="#0e7490" stroke-width="1.8"/>
+  <text x="44" y="196" class="t-layer">Layer 3: Radio Abstraction Contract (transport/api)</text>
+  <text x="44" y="213" class="t-code">RadioTransport: isSupported(), discoverPeers(), connect(),</text>
+  <text x="44" y="227" class="t-code">                disconnect(), getConnectionState(), getConnectionInfo()</text>
+
+  <!-- Layer 4 -->
+  <rect x="30" y="250" width="560" height="54" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="270" class="t-layer">Layer 4: Connection &amp; Session Management (connection/session, core/networking)</text>
+  <text x="44" y="288" class="t-sub">GO/GC Role-Independent Socket Setup • P2pInterfaceResolver (p2p* / Subnet Bind) • Timeouts &amp; Recovery</text>
+
+  <!-- Layer 5 -->
+  <rect x="30" y="318" width="560" height="54" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="44" y="338" class="t-layer">Layer 5: Secure Communication (core/security — Phase 5 Target)</text>
+  <text x="44" y="356" class="t-sub">TLS 1.3 Socket • Ephemeral EC Keypair &amp; Cert Pin Verification • 64-bit Sequence Replay Guard • Consent</text>
+
+  <!-- Layer 6 -->
+  <rect x="30" y="386" width="560" height="60" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+  <text x="44" y="406" class="t-layer">Layer 6: OSTP v1 Transfer Engine (transfer/protocol, chunking, integrity, recovery)</text>
+  <text x="44" y="424" class="t-sub">20B Length-Prefixed Framing • 256 KB Streaming Chunks • CRC-32 per Chunk • Full-File SHA-256 • State Machine</text>
+
+  <!-- Layer 7 -->
+  <rect x="30" y="460" width="560" height="58" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="480" class="t-layer">Layer 7: Local Persistence &amp; Safe Storage (core/storage, data/database)</text>
+  <text x="44" y="498" class="t-sub">Temp .part Staging (RandomAccessFile) • StatFs Check • MediaStore Downloads • Room DB (Phase 4)</text>
+
+  <!-- Downward Layer Arrows -->
+  <line x1="310" y1="96" x2="310" y2="108" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="164" x2="310" y2="176" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="236" x2="310" y2="248" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="304" x2="310" y2="316" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="372" x2="310" y2="384" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="310" y1="446" x2="310" y2="458" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Right Column: Transport Adapters & Cross-Cutting -->
+  <rect x="625" y="130" width="225" height="70" rx="6" fill="#ecfeff" stroke="#0e7490" stroke-width="1.5"/>
+  <text x="737" y="152" text-anchor="middle" class="t-layer">WifiDirectTransport</text>
+  <text x="737" y="169" text-anchor="middle" class="t-sub">WifiP2pManager • API 26–35</text>
+  <text x="737" y="185" text-anchor="middle" class="t-note">Implemented (Phases 2–3)</text>
+
+  <rect x="625" y="218" width="225" height="70" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="737" y="240" text-anchor="middle" class="t-layer">WifiAwareTransport</text>
+  <text x="737" y="257" text-anchor="middle" class="t-sub">WifiAwareManager NAN (API 26+)</text>
+  <text x="737" y="273" text-anchor="middle" class="t-note">Planned Extension (Phase 8)</text>
+
+  <path d="M 625 165 L 605 165 L 605 204 L 592 204" fill="none" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrDash)"/>
+  <path d="M 625 253 L 605 253 L 605 212 L 592 212" fill="none" stroke="#0369a1" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrDash)"/>
+  <text x="646" y="122" class="t-note">implements RadioTransport</text>
+
+  <!-- Cross-cutting Services Box -->
+  <rect x="625" y="318" width="225" height="90" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+  <text x="737" y="340" text-anchor="middle" class="t-layer">Cross-Cutting Runtime</text>
+  <text x="737" y="358" text-anchor="middle" class="t-sub">• AppContainer DI</text>
+  <text x="737" y="374" text-anchor="middle" class="t-sub">• Foreground Service (Phase 4)</text>
+  <text x="737" y="390" text-anchor="middle" class="t-sub">• WakeLock &amp; WifiLock</text>
+
+  <!-- Optical Baseline Reference Box -->
+  <rect x="625" y="426" width="225" height="92" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="737" y="448" text-anchor="middle" class="t-layer">Optical QR Module</text>
+  <text x="737" y="466" text-anchor="middle" class="t-sub">1,200B Chunk + 16B Header</text>
+  <text x="737" y="482" text-anchor="middle" class="t-sub">Zero-RF Air-Gap Fallback</text>
+  <text x="737" y="498" text-anchor="middle" class="t-note">(Independent Companion Mode)</text>
+
+  <text x="440" y="544" text-anchor="middle" class="t-note">Strict isolation: UI and Transfer Engine never import WifiP2pManager internals directly.</text>
+</svg>

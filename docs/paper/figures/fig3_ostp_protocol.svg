@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420">
+  <defs>
+    <style>
+      .t-title { font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .t-sec   { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .t-bit   { font-family: "Courier New", monospace; font-size: 10px; fill: #475569; }
+      .t-field { font-family: Arial, Helvetica, sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .t-cell  { font-family: "Courier New", monospace; font-size: 10px; fill: #0f172a; }
+      .t-desc  { font-family: Arial, Helvetica, sans-serif; font-size: 10px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="880" height="420" fill="#ffffff"/>
+  <text x="440" y="25" text-anchor="middle" class="t-title">OSTP v1 Length-Prefixed Binary Frame Structure &amp; Control/Data Frame Catalog</text>
+
+  <!-- Left: 32-bit Packet Diagram -->
+  <text x="40" y="52" class="t-sec">A. 20-Byte Big-Endian Frame Header + Variable Payload</text>
+
+  <!-- Bit scale -->
+  <text x="40" y="70" class="t-bit">0</text>
+  <text x="148" y="70" class="t-bit">8</text>
+  <text x="260" y="70" class="t-bit">16</text>
+  <text x="372" y="70" class="t-bit">24</text>
+  <text x="470" y="70" class="t-bit">31</text>
+
+  <!-- Row 0: Magic -->
+  <rect x="40" y="76" width="440" height="42" fill="#dbeafe" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="260" y="101" text-anchor="middle" class="t-field">Magic = 0x4F535450 ("OSTP", 32 bits)</text>
+
+  <!-- Row 1: Version | Type | Flags -->
+  <rect x="40" y="118" width="220" height="42" fill="#e0e7ff" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="150" y="143" text-anchor="middle" class="t-field">Version = 1 (16 bits)</text>
+  <rect x="260" y="118" width="110" height="42" fill="#fae8ff" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="315" y="143" text-anchor="middle" class="t-field">Type (8b)</text>
+  <rect x="370" y="118" width="110" height="42" fill="#fef3c7" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="425" y="143" text-anchor="middle" class="t-field">Flags (8b)</text>
+
+  <!-- Row 2-3: SequenceNumber (64b) -->
+  <rect x="40" y="160" width="440" height="66" fill="#dcfce7" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="260" y="190" text-anchor="middle" class="t-field">Sequence Number (64 bits, monotonic per session)</text>
+  <text x="260" y="208" text-anchor="middle" class="t-desc">Replay protection &amp; ordered audit tracking</text>
+
+  <!-- Row 4: PayloadLength -->
+  <rect x="40" y="226" width="440" height="42" fill="#ccfbf1" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="260" y="251" text-anchor="middle" class="t-field">Payload Length N (32 bits, 0 ≤ N ≤ 2,097,152 bytes)</text>
+
+  <!-- Row 5: Payload -->
+  <rect x="40" y="268" width="440" height="118" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <text x="260" y="316" text-anchor="middle" class="t-field">Frame-Specific Binary Payload (N bytes)</text>
+  <text x="260" y="336" text-anchor="middle" class="t-desc">e.g. DATA_CHUNK: transferId, chunkIndex (32b),</text>
+  <text x="260" y="352" text-anchor="middle" class="t-desc">crc32 (32b), uncompressedLen (32b), chunkBytes (256 KB default)</text>
+
+  <!-- Right: Frame Types Table -->
+  <text x="515" y="52" class="t-sec">B. OSTP Frame Types (0x01–0x0E)</text>
+  <rect x="515" y="64" width="335" height="322" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <rect x="515" y="64" width="335" height="24" fill="#f1f5f9" stroke="#334155" stroke-width="1"/>
+  <text x="524" y="80" class="t-field">Code</text>
+  <text x="572" y="80" class="t-field">Frame Name</text>
+  <text x="738" y="80" class="t-field">Purpose</text>
+
+  <text x="524" y="104" class="t-cell">0x01</text><text x="572" y="104" class="t-cell">SESSION_INIT</text><text x="738" y="104" class="t-desc">Capabilities, nonce</text>
+  <text x="524" y="125" class="t-cell">0x02</text><text x="572" y="125" class="t-cell">SESSION_ACCEPT</text><text x="738" y="125" class="t-desc">Chunk size agree</text>
+  <text x="524" y="146" class="t-cell">0x03</text><text x="572" y="146" class="t-cell">FILE_METADATA</text><text x="738" y="146" class="t-desc">Size, SHA-256, ID</text>
+  <text x="524" y="167" class="t-cell">0x04</text><text x="572" y="167" class="t-cell">TRANSFER_START</text><text x="738" y="167" class="t-desc">Receiver consent</text>
+  <text x="524" y="188" class="t-cell">0x05</text><text x="572" y="188" class="t-cell">DATA_CHUNK</text><text x="738" y="188" class="t-desc">Slice + CRC-32</text>
+  <text x="524" y="209" class="t-cell">0x06</text><text x="572" y="209" class="t-cell">CHUNK_ACK</text><text x="738" y="209" class="t-desc">Batched confirm</text>
+  <text x="524" y="230" class="t-cell">0x07</text><text x="572" y="230" class="t-cell">TRANSFER_STATUS</text><text x="738" y="230" class="t-desc">Rx byte progress</text>
+  <text x="524" y="251" class="t-cell">0x08</text><text x="572" y="251" class="t-cell">MISSING_CHUNK_REQ</text><text x="738" y="251" class="t-desc">Selective retry</text>
+  <text x="524" y="272" class="t-cell">0x09</text><text x="572" y="272" class="t-cell">TRANSFER_PAUSE</text><text x="738" y="272" class="t-desc">Graceful pause</text>
+  <text x="524" y="293" class="t-cell">0x0A</text><text x="572" y="293" class="t-cell">TRANSFER_RESUME</text><text x="738" y="293" class="t-desc">Resume manifest</text>
+  <text x="524" y="314" class="t-cell">0x0B</text><text x="572" y="314" class="t-cell">TRANSFER_COMPLETE</text><text x="738" y="314" class="t-desc">End of chunks</text>
+  <text x="524" y="335" class="t-cell">0x0C</text><text x="572" y="335" class="t-cell">INTEGRITY_RESULT</text><text x="738" y="335" class="t-desc">SHA-256 verdict</text>
+  <text x="524" y="356" class="t-cell">0x0D</text><text x="572" y="356" class="t-cell">TRANSFER_CANCEL</text><text x="738" y="356" class="t-desc">Decline / abort</text>
+  <text x="524" y="377" class="t-cell">0x0E</text><text x="572" y="377" class="t-cell">ERROR</text><text x="738" y="377" class="t-desc">Fatal error code</text>
+</svg>

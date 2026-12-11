@@ -1,18 +1,17 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-dist-ssr/
-
-# Vite / Vitest caches
-.vite/
-*.timestamp-*
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
 
 # Logs
 logs/
 *.log
-npm-debug.log*
 
 # Environment files
 .env

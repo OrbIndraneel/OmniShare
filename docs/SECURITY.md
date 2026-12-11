@@ -1,0 +1,11 @@
+# OmniShare — Security Architecture (Phase 5 Implemented)
+
+## Security Controls Implemented
+1. **Ephemeral EC P-256 Identity & X.509 v3 Certificates:** `EphemeralSessionIdentity` generates a fresh EC P-256 (`secp256r1`) keypair and pure-Kotlin ASN.1 DER X.509 v3 self-signed certificate per session (`SHA256withECDSA`), along with a `SecureRandom` 128-bit pairing token and session ID. Neither IP addresses, MAC addresses, nor Wi-Fi Direct group names are treated as proof of identity.
+2. **Mutual TLS 1.3 Transport Encryption:** `TlsSocketFactory` upgrades connected P2P TCP sockets to mutual-authenticated TLS 1.3 (`needClientAuth = true`), preferring strict `TLSv1.3` on API 29+ / JVM and falling back only when pre-Android 10 hardware lacks TLS 1.3 support.
+3. **Out-of-Band Pinning & Short Authentication String (SAS):**
+   - **Strict Pin Mode:** When `expectedPeerFingerprintHex` is set (manually or via Phase 6 QR scan), `EphemeralPinningTrustManager` enforces constant-time `MessageDigest.isEqual` certificate SHA-256 verification and rejects MitM certificates during handshake.
+   - **SAS Mode:** When connecting without a pre-shared pin, both peers derive a deterministic 6-digit Short Authentication String (`XXX-XXX`) bound to sorted peer certificate SHA-256 fingerprints and protocol nonces, displayed in `TransferScreen` and the incoming receiver consent card.
+4. **Shared Pairing Token Proof:** Optional HMAC-SHA256 mutual proof (`sessionId || peerFp || localFp || nonce`) exchanged in `SESSION_INIT` / `SESSION_ACCEPT`.
+5. **Replay Protection & Session Expiration:** `OstpConnectionSession` validates strictly increasing monotonic 64-bit `sequenceNumber` values on every incoming frame (`readValidatedFrame`), rejecting duplicate or rolled-back frames with `SecurityException` + `ERROR(401)`. Sessions track a cryptographic `sessionId` and finite TTL (`DEFAULT_IDENTITY_TTL_MS = 4h`), rejecting expired transfers and wiping ephemeral material on `close()`.
+6. **Explicit Receiver Consent & Safe Storage:** Incoming `FILE_METADATA` requires explicit user approval before writing to app-private `filesDir/transfers/*.part`; final promotion to `MediaStore.Downloads/OmniShare` runs only after size and SHA-256 verification pass.

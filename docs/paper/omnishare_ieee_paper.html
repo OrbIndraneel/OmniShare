@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OmniShare: IEEE Conference Paper (Phases 0–4)</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.75in 0.68in 0.92in 0.68in;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 9.8pt;
+      line-height: 1.24;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .paper-header {
+      text-align: center;
+      margin-bottom: 14pt;
+    }
+
+    .paper-title {
+      font-size: 20pt;
+      font-weight: 700;
+      line-height: 1.18;
+      margin: 0 0 10pt 0;
+      color: #000000;
+    }
+
+    .author-name {
+      font-size: 11pt;
+      font-weight: 400;
+      margin: 0 0 2pt 0;
+    }
+
+    .author-affil {
+      font-size: 9.5pt;
+      font-style: italic;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .author-email {
+      font-size: 9pt;
+      font-family: "Courier New", monospace;
+      font-style: normal;
+    }
+
+    .two-col {
+      column-count: 2;
+      column-gap: 0.24in;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .abstract-block, .keywords-block {
+      margin-bottom: 8pt;
+      font-size: 9pt;
+      line-height: 1.25;
+    }
+
+    .lead-italic {
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    h2.ieee-sec {
+      font-size: 10pt;
+      font-weight: 400;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.3pt;
+      margin: 11pt 0 5pt 0;
+      break-after: avoid;
+    }
+
+    h3.ieee-sub {
+      font-size: 9.8pt;
+      font-weight: 400;
+      font-style: italic;
+      text-align: left;
+      margin: 7pt 0 3pt 0;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 5pt 0;
+      text-indent: 1em;
+    }
+
+    p.no-indent {
+      text-indent: 0;
+    }
+
+    ol, ul {
+      margin: 3pt 0 6pt 14pt;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 2.5pt;
+    }
+
+    code {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 8.4pt;
+    }
+
+    figure {
+      margin: 8pt 0 9pt 0;
+      padding: 0;
+      break-inside: avoid;
+      text-align: center;
+    }
+
+    figure.span-all {
+      column-span: all;
+      margin: 10pt auto 11pt auto;
+    }
+
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border: 0.5pt solid #cbd5e1;
+    }
+
+    figure.span-all img {
+      width: 90%;
+    }
+
+    figcaption {
+      font-size: 8.2pt;
+      line-height: 1.2;
+      margin-top: 4pt;
+      text-align: left;
+      color: #111827;
+    }
+
+    .table-wrap {
+      margin: 8pt 0 9pt 0;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-size: 8.2pt;
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 4pt;
+      line-height: 1.2;
+    }
+
+    table.ieee-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 7.8pt;
+      line-height: 1.2;
+      text-align: left;
+      border-top: 1.2pt solid #000000;
+      border-bottom: 1.2pt solid #000000;
+    }
+
+    table.ieee-table code {
+      font-size: 7.2pt;
+      overflow-wrap: anywhere;
+    }
+
+    table.ieee-table th {
+      text-align: left;
+      font-weight: 700;
+      padding: 3pt 3.5pt;
+      border-bottom: 0.8pt solid #000000;
+      vertical-align: top;
+    }
+
+    table.ieee-table td {
+      text-align: left;
+      padding: 2.5pt 3.5pt;
+      vertical-align: top;
+      border-bottom: 0.3pt solid #e2e8f0;
+      overflow-wrap: break-word;
+    }
+
+    .ref-list {
+      font-size: 8.2pt;
+      line-height: 1.22;
+      list-style: none;
+      margin: 4pt 0 0 0;
+      padding: 0;
+    }
+
+    .ref-list li {
+      padding-left: 18pt;
+      text-indent: -18pt;
+      margin-bottom: 3.5pt;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header class="paper-header">
+    <h1 class="paper-title">
+      OmniShare: A Transport-Independent, Infrastructure-Free Peer-to-Peer File-Transfer Platform Using Wi-Fi Direct and the OSTP Binary Protocol
+    </h1>
+    <p class="author-name no-indent">Indraneel Mandal</p>
+    <p class="author-affil no-indent">
+      Department of Computer Science and Engineering &bull; OmniShare Systems Research Project<br />
+      <span class="author-email">Indraneelmandal0387@gmail.com</span>
+    </p>
+  </header>
+
+  <main class="two-col">
+    <div class="abstract-block">
+      <span class="lead-italic">Abstract&mdash;</span>Conventional mobile file sharing usually needs internet access, cloud servers, or a Wi-Fi router, which makes it unusable during disasters, in remote areas, or in air-gapped rooms. Earlier QR-code prototypes can send files without any radio signals, yet standard QR codes hold very little data per frame (at most 2,953 bytes in Version&nbsp;40), making large transfers too slow. This paper presents <strong>OmniShare</strong>, a modular Android peer-to-peer (P2P) file-transfer platform that uses Wi-Fi Direct (<code>WifiP2pManager</code>), a clean seven-layer architecture, and a custom binary protocol called the <strong>OmniShare Transfer Protocol (OSTP v1)</strong>. OmniShare separates radio discovery from upper transfer logic using a <code>RadioTransport</code> interface, binds sockets directly to the P2P network interface, and manages every transfer through a 14-state machine with streaming 256&nbsp;KB chunks, per-chunk CRC-32 checks, and full-file SHA-256 verification. With Phase&nbsp;4 and Phase&nbsp;5 completed, OmniShare persists manifests in a local Room/SQLite database, resumes interrupted transfers by sending only missing chunks under a Foreground Service, and protects every transfer inside mutual <strong>TLS&nbsp;1.3</strong> with ephemeral EC&nbsp;P-256 X.509 certificates, SHA-256 fingerprint pinning, a 6-digit Short Authentication String (SAS), monotonic replay guards, and session expiration. Through Phase&nbsp;5, all 28 JVM unit tests pass&mdash;including mutual TLS&nbsp;1.3 file transfer, MitM certificate rejection, and replay-frame rejection&mdash;with zero Android Lint errors and a verified <code>0.5.0-security</code> APK, while multi-device 50&ndash;100&nbsp;Mbps and 30&ndash;100&nbsp;m radio targets remain structured for real-handset field testing.
+    </div>
+
+    <div class="keywords-block">
+      <span class="lead-italic">Index Terms&mdash;</span>peer-to-peer file transfer, Wi-Fi Direct, Android networking, TLS 1.3, certificate pinning, replay protection, resumable transfer, Room SQLite, SHA-256.
+    </div>
+
+    <h2 class="ieee-sec">I. Introduction</h2>
+    <p class="no-indent">
+      Sharing files directly between two smartphones without mobile data, internet access, or a Wi-Fi router is essential in emergency response, rural schools, field surveys, and secure offline labs. Most consumer sharing apps still depend on cloud accounts, external servers, or closed proprietary frameworks, while browser-based Progressive Web Applications (PWAs) are blocked by web sandboxes from creating or joining Wi-Fi Direct groups.
+    </p>
+    <p>
+      In our earlier optical QR prototype, files were compressed with Gzip, split into 1,200-byte binary pieces, and displayed as animated QR slides to a phone camera. Although that design works with zero radio emissions, ISO/IEC 18004 limits a single Version&nbsp;40 QR code (177&times;177 modules) to at most 2,953 bytes in Byte mode&nbsp;[5]. Moving hundreds of megabytes or gigabytes optically therefore takes minutes or hours.
+    </p>
+    <p>
+      To overcome that bottleneck using only standard smartphones, OmniShare uses <strong>Android Wi-Fi Direct</strong>&nbsp;[1], [2] for fast peer-to-peer data transfer while keeping small QR codes for quick pairing and preserving optical transfer as an independent fallback. The platform targets 50&ndash;100&nbsp;Mbps sustained speed, 30&ndash;100&nbsp;m range, and resumable transfers up to 10&nbsp;GB. Because radio throughput depends heavily on real hardware and walls, these numbers are treated strictly as <em>engineering targets</em> until measured on two physical phones.
+    </p>
+    <p>This paper explains the complete OmniShare design and reports verified progress across Phases&nbsp;0 through&nbsp;5:</p>
+    <ol>
+      <li>A seven-layer modular Android structure that keeps Wi-Fi Direct hardware code isolated behind a simple <code>RadioTransport</code> contract.</li>
+      <li><strong>OSTP v1</strong>, a 20-byte length-prefixed binary stream protocol with 14 frame types, 256&nbsp;KB streaming chunks, per-chunk CRC-32 checks, and full-file SHA-256 verification.</li>
+      <li>Crash-safe <strong>reliability and recovery</strong> (Phase&nbsp;4): Room/SQLite manifests, O(1) duplicate chunk detection, pause/resume sending only missing chunks, and a Foreground Service with wake and Wi-Fi locks.</li>
+      <li>End-to-end <strong>authenticated encryption</strong> (Phase&nbsp;5): ephemeral EC&nbsp;P-256 X.509 certificates, mutual TLS&nbsp;1.3 socket upgrade, SHA-256 certificate pinning, 6-digit SAS verification, HMAC pairing proofs, replay protection, and session TTL expiry.</li>
+    </ol>
+
+    <h2 class="ieee-sec">II. System Architecture &amp; Transport Abstraction</h2>
+    <h3 class="ieee-sub">A. Why Wi-Fi Direct Over Other Offline Radios</h3>
+    <p class="no-indent">
+      A smartphone offline transfer system must balance range, speed, battery, and operating-system support. Table&nbsp;I compares the available smartphone mediums in simple terms.
+    </p>
+
+    <div class="table-wrap">
+      <div class="table-caption">Table I<br />Comparison of Smartphone Offline Transports</div>
+      <table class="ieee-table">
+        <colgroup>
+          <col style="width: 24%;" />
+          <col style="width: 22%;" />
+          <col style="width: 25%;" />
+          <col style="width: 29%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Medium</th>
+            <th>Payload / Rate</th>
+            <th>OS / HW Constraint</th>
+            <th>Role in OmniShare</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Optical QR (ISO 18004)</td>
+            <td>&le;2,953 B/frame</td>
+            <td>Camera-screen LoS</td>
+            <td>Pairing QR + Air-gap fallback</td>
+          </tr>
+          <tr>
+            <td>BLE</td>
+            <td>&lt;1 Mbps typical</td>
+            <td>Short packets</td>
+            <td>Optional discovery / wake</td>
+          </tr>
+          <tr>
+            <td>Wi-Fi Direct</td>
+            <td>Multi-10s Mbps (5 GHz)</td>
+            <td>API 14+; P2P perms</td>
+            <td><strong>Primary bulk transport</strong></td>
+          </tr>
+          <tr>
+            <td>Wi-Fi Aware (NAN)</td>
+            <td>High rate (API 29+)</td>
+            <td>Missing on many phones</td>
+            <td>Planned adapter (Phase&nbsp;8)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="ieee-sub">B. Seven-Layer Modular Stack</h3>
+    <p class="no-indent">
+      Fig.&nbsp;1 shows OmniShare's seven layers. Keeping layers separated makes the code easier to test and upgrade: the UI never talks directly to Wi-Fi Direct APIs, and the transfer engine only asks Layer&nbsp;3 (<code>RadioTransport</code>) to discover peers, connect, and report link details. Because of this boundary, adding <code>WifiAwareTransport</code> in Phase&nbsp;8 or moving the transfer engine to Rust later will not require rewriting screens or database logic.
+    </p>
+
+    <figure>
+      <img src="figures/fig1_architecture.png" alt="OmniShare 7-Layer Architecture" />
+      <figcaption>Fig. 1. OmniShare seven-layer transport-independent Android architecture and <code>RadioTransport</code> adapter boundary.</figcaption>
+    </figure>
+
+    <h3 class="ieee-sub">C. Solving Multi-Network Socket Routing</h3>
+    <p class="no-indent">
+      A common bug in Android P2P apps happens when a phone stays connected to 4G/5G mobile data (<code>rmnet0</code>) or home Wi-Fi (<code>wlan0</code>) at the same time as a Wi-Fi Direct group (<code>p2p-wlan0-0</code>). If the app opens a normal socket without binding it, Android may try to send P2P traffic over mobile data and fail. <code>P2pInterfaceResolver</code> solves this by scanning local network interfaces, picking the IPv4 address in the Group Owner's <code>/24</code> subnet (typically <code>192.168.49.x</code>), or falling back to interfaces named <code>p2p*</code>, and binding outgoing client sockets to that address.
+    </p>
+
+    <h2 class="ieee-sec">III. Wireless Workflow &amp; Security Model</h2>
+    <h3 class="ieee-sub">A. Role-Independent Connection Sequence</h3>
+    <p class="no-indent">
+      Fig.&nbsp;2 shows how two phones connect and exchange a file. Android Wi-Fi Direct chooses one device as Group Owner (GO, gateway <code>192.168.49.1</code>) and the other as Group Client (GC). In many naive apps, the GO is forced to be the file sender. OmniShare removes that restriction: the GO always opens the TCP server socket (port&nbsp;8989), and the GC connects to it. Once connected, <em>either</em> phone can send or receive files freely.
+    </p>
+
+    <figure class="span-all">
+      <img src="figures/fig2_workflow.png" alt="OmniShare End-to-End Sequence Workflow" />
+      <figcaption>Fig. 2. End-to-end OmniShare wireless connection, OSTP v1 session negotiation, explicit receiver consent, and verified file export workflow.</figcaption>
+    </figure>
+
+    <h3 class="ieee-sub">B. Android Permissions Across Versions</h3>
+    <p class="no-indent">
+      Android changed Wi-Fi Direct permissions across OS releases. <code>WifiDirectPermissionHelper</code> checks the device SDK version at runtime: Android&nbsp;13+ (API&nbsp;33+) requests <code>NEARBY_WIFI_DEVICES</code> (with <code>neverForLocation</code> for API&nbsp;31+), while Android&nbsp;12 and below (API&nbsp;&le;32) request <code>ACCESS_FINE_LOCATION</code>&nbsp;[8]. Android&nbsp;14+ also requires declaring <code>connectedDevice</code> as the Foreground Service type for background transfers.
+    </p>
+
+    <h3 class="ieee-sub">C. Phase 5: Ephemeral Identity, Mutual TLS 1.3 &amp; Replay Protection</h3>
+    <p class="no-indent">
+      A Wi-Fi group name, MAC address, or IP address does not prove which person owns the nearby phone. Phase&nbsp;5 implements a complete zero-hardcoded-secret security pipeline (Fig.&nbsp;6):
+    </p>
+    <ol>
+      <li><strong>Per-Session EC&nbsp;P-256 X.509 Certificates:</strong> <code>EphemeralSessionIdentity</code> generates a fresh <code>secp256r1</code> keypair, a random 128-bit pairing token, and a self-signed X.509&nbsp;v3 certificate signed with <code>SHA256withECDSA</code> via a pure ASN.1 DER builder (<code>Asn1X509Builder</code>), avoiding third-party crypto dependencies.</li>
+      <li><strong>Mutual TLS&nbsp;1.3 Upgrade:</strong> Before sending any OSTP byte, <code>TlsSocketFactory</code> wraps both the Group Owner server socket and the Group Client socket in mutual TLS&nbsp;1.3&nbsp;[3] (<code>needClientAuth = true</code>). It checks certificate validity dates and self-signatures, enforcing strict <code>TLSv1.3</code> on Android&nbsp;10+ (API&nbsp;29+) and falling back to TLS&nbsp;1.2 only on legacy API&nbsp;26&ndash;28 hardware lacking Conscrypt TLS&nbsp;1.3 support.</li>
+      <li><strong>Certificate Pinning or 6-Digit SAS:</strong> When an out-of-band SHA-256 fingerprint pin or shared pairing token is configured (via manual entry in Phase&nbsp;5 or CameraX QR scan in Phase&nbsp;6), constant-time <code>MessageDigest.isEqual</code> matching aborts any Man-in-the-Middle certificate during the handshake, and <code>SESSION_INIT</code>/<code>SESSION_ACCEPT</code> verify an HMAC-SHA256 pairing proof. Otherwise, both devices derive the same 6-digit Short Authentication String (<code>XXX-XXX</code>) from their sorted certificate fingerprints and session nonces for quick visual comparison.</li>
+      <li><strong>Replay Guard, TTL Expiry &amp; Explicit Consent:</strong> <code>readValidatedFrame()</code> requires every incoming frame's 64-bit sequence number to strictly increase, immediately returning <code>ERROR(401)</code> and closing the socket if a duplicate or rolled-back sequence arrives. Sessions expire cleanly after a 4-hour TTL, keys are wiped on <code>close()</code>, and incoming file dialogs display both the TLS cipher suite and 6-digit SAS before user approval.</li>
+    </ol>
+
+    <figure class="span-all">
+      <img src="figures/fig6_security_tls_pipeline.png" alt="Phase 5 Security Architecture TLS 1.3 Pinning and Replay Protection" />
+      <figcaption>Fig. 6. Phase&nbsp;5 security pipeline: ephemeral EC&nbsp;P-256 identity, mutual TLS&nbsp;1.3 certificate pinning, 6-digit SAS authentication, OSTP sequence replay guards, and explicit receiver consent.</figcaption>
+    </figure>
+
+    <h2 class="ieee-sec">IV. OSTP v1 Protocol, Integrity &amp; Recovery</h2>
+    <h3 class="ieee-sub">A. Length-Prefixed Binary Framing</h3>
+    <p class="no-indent">
+      TCP treats data as one continuous stream of bytes rather than separate messages. <code>OstpFrameCodec</code> solves this by starting every message with a 20-byte header (Fig.&nbsp;3) containing the magic marker <code>0x4F535450</code> (<code>"OSTP"</code>), version&nbsp;1, frame type (<code>0x01&ndash;0x0E</code>), flags, a 64-bit sequence number, and the exact payload length (capped at 2&nbsp;MB so corrupt length fields cannot crash memory).
+    </p>
+
+    <figure>
+      <img src="figures/fig3_ostp_protocol.png" alt="OSTP Binary Frame Structure" />
+      <figcaption>Fig. 3. OSTP v1 20-byte big-endian frame header layout and catalog of 14 typed protocol frames.</figcaption>
+    </figure>
+
+    <h3 class="ieee-sub">B. Streaming Chunks, Integrity, and Safe File Export</h3>
+    <p class="no-indent">
+      Loading a 1&nbsp;GB or 10&nbsp;GB file into RAM would crash a phone immediately. Instead, <code>IntegrityVerifier</code> reads streams in tiny 64&nbsp;KB blocks to compute SHA-256&nbsp;[4], and <code>StreamChunkReader</code> reads 256&nbsp;KB chunks one at a time. To keep throughput high, the sender streams chunks continuously over 512&nbsp;KB buffered sockets rather than pausing after every chunk, while the receiver sends batched <code>CHUNK_ACK</code> updates every 16&nbsp;chunks (4&nbsp;MB).
+    </p>
+    <p>
+      Every chunk includes a CRC-32 checksum&nbsp;[7]. Valid chunks are written directly to their exact byte offset inside an app-private temporary file (<code>filesDir/transfers/&lt;id&gt;.part</code>) after checking free storage via <code>StatFs</code>. Only after the final file size and full-file SHA-256 match does OmniShare copy the file into <code>MediaStore.Downloads/OmniShare</code> (with automatic unique naming so existing files are never overwritten).
+    </p>
+
+    <h3 class="ieee-sub">C. Formal 14-State Lifecycle</h3>
+    <p class="no-indent">
+      Every transfer follows a strict 14-state machine (<code>TransferStateMachine</code>, Fig.&nbsp;4) so impossible jumps (such as jumping straight from <code>INITIALIZED</code> to <code>COMPLETED</code>) are rejected cleanly.
+    </p>
+
+    <figure>
+      <img src="figures/fig4_state_machine.png" alt="Transfer State Machine" />
+      <figcaption>Fig. 4. Formal 14-state transfer lifecycle enforced by <code>TransferStateMachine</code>.</figcaption>
+    </figure>
+
+    <h3 class="ieee-sub">D. Phase 4: Crash-Safe Persistence, Pause/Resume &amp; Selective Recovery</h3>
+    <p class="no-indent">
+      Large wireless transfers can be paused by the user or interrupted if two phones walk out of range or Android enters sleep mode. Phase&nbsp;4 solves this cleanly using three building blocks (Fig.&nbsp;5):
+    </p>
+    <ol>
+      <li><strong>Room Database Manifests:</strong> <code>OmniShareDatabase</code> stores a <code>transfers</code> row (file metadata, expected SHA-256, state, progress) and a <code>received_chunks</code> row for each verified chunk index. Foreign-key <code>CASCADE</code> cleanup removes chunk rows automatically when a transfer finishes or is deleted.</li>
+      <li><strong>O(1) Duplicate Skipping &amp; Missing-Chunk Request:</strong> <code>ChunkTracker</code> keeps a compact <code>BitSet</code> in memory loaded from Room. If a chunk arrives twice, it is ignored without corrupting byte counts. When resuming after a pause (<code>TRANSFER_PAUSE</code>) or socket drop (<code>INTERRUPTED</code>), the sender sends <code>FILE_METADATA</code> with the same <code>transferId</code>. The receiver reopens its saved <code>.part</code> file, asks for only the missing chunks via <code>MISSING_CHUNK_REQUEST</code>, and the sender skips already-saved chunks in <code>StreamChunkReader</code> without recomputing CRC-32 for them.</li>
+      <li><strong>Foreground Service Protection:</strong> <code>TransferForegroundService</code> runs as a <code>connectedDevice</code> foreground service showing live progress while holding a <code>PARTIAL_WAKE_LOCK</code> and a low-latency/high-performance <code>WifiLock</code> so Android does not sleep the Wi-Fi radio during screen-off multi-gigabyte transfers.</li>
+    </ol>
+
+    <figure class="span-all">
+      <img src="figures/fig5_recovery_pipeline.png" alt="Phase 4 Persistent Recovery Pipeline" />
+      <figcaption>Fig. 5. Phase&nbsp;4 Room manifest persistence, <code>BitSet</code> duplicate/missing tracking, selective chunk recovery, and Foreground Service protection.</figcaption>
+    </figure>
+
+    <h2 class="ieee-sec">V. Implementation Status &amp; Verification</h2>
+    <p class="no-indent">
+      OmniShare is built with Kotlin, Jetpack Compose, Material&nbsp;3, Coroutines, Room, and CameraX targeting Android SDK&nbsp;35 (<code>minSdk&nbsp;26</code>, Gradle&nbsp;8.14.3, JDK&nbsp;21). Through Phase&nbsp;5, the application compiles cleanly with <strong>0 Android Lint errors</strong> and passes <strong>28/28 JVM unit tests</strong> (Table&nbsp;II).
+    </p>
+
+    <div class="table-wrap">
+      <div class="table-caption">Table II<br />Verified Phase 1&ndash;5 Build and Automated Test Summary</div>
+      <table class="ieee-table">
+        <colgroup>
+          <col style="width: 46%;" />
+          <col style="width: 11%;" />
+          <col style="width: 43%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Verification Suite</th>
+            <th>Result</th>
+            <th>Scope Covered</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TransferStateMachineTest</code></td>
+            <td>4 / 4</td>
+            <td>Happy path, invalid reject, terminal states, resume</td>
+          </tr>
+          <tr>
+            <td><code>P2pInterfaceResolverTest</code></td>
+            <td>3 / 3</td>
+            <td><code>/24</code> GO subnet match, <code>p2p*</code> fallback</td>
+          </tr>
+          <tr>
+            <td><code>PocMessageCodecTest</code></td>
+            <td>3 / 3</td>
+            <td>PoC framing, magic/size guards</td>
+          </tr>
+          <tr>
+            <td><code>TcpChannelAndCoordinatorTest</code></td>
+            <td>2 / 2</td>
+            <td>Loopback TCP + <code>RadioTransport</code> setup</td>
+          </tr>
+          <tr>
+            <td><code>OstpFrameCodecTest</code></td>
+            <td>4 / 4</td>
+            <td>All 14 OSTP frames + pause/resume/session payloads</td>
+          </tr>
+          <tr>
+            <td><code>IntegrityAndChunkerTest</code></td>
+            <td>2 / 2</td>
+            <td>NIST SHA-256 vectors + 256&nbsp;KB CRC-32 slicing</td>
+          </tr>
+          <tr>
+            <td><code>OstpEndToEndTransferTest</code></td>
+            <td>3 / 3</td>
+            <td>4.3&nbsp;MB loopback, decline, selective missing-chunk resume</td>
+          </tr>
+          <tr>
+            <td><code>ChunkTrackerTest</code></td>
+            <td>1 / 1</td>
+            <td><code>BitSet</code> duplicate reject + missing indices</td>
+          </tr>
+          <tr>
+            <td><code>TlsSocketFactoryTest</code></td>
+            <td>3 / 3</td>
+            <td>EC&nbsp;P-256 SAS, mutual TLS&nbsp;1.3 pin pass, MitM cert reject</td>
+          </tr>
+          <tr>
+            <td><code>OstpSecuritySessionTest</code></td>
+            <td>3 / 3</td>
+            <td>Mutual TLS&nbsp;1.3 file transfer, replay reject, TTL expiry</td>
+          </tr>
+          <tr>
+            <td><strong><code>lintDebug</code> &amp; <code>assembleDebug</code></strong></td>
+            <td><strong>Pass</strong></td>
+            <td><strong>0 Lint errors; 19.8&nbsp;MB APK (<code>0.5.0-security</code>)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      In Phase&nbsp;4, <code>OstpEndToEndTransferTest</code> simulates an interrupted 9-chunk file with chunks <code>0..4</code> saved in a <code>.part</code> file, resumes with the same <code>transferId</code>, and confirms that <em>only</em> missing chunks <code>5..8</code> are transmitted. In Phase&nbsp;5, <code>TlsSocketFactoryTest</code> and <code>OstpSecuritySessionTest</code> verify real loopback mutual TLS&nbsp;1.3 connections (<code>protocol == "TLSv1.3"</code>), prove that mismatched certificate pins immediately abort handshakes, confirm bit-exact encrypted file transfer with matching SAS codes, and verify that duplicate sequence frames or expired sessions are rejected cleanly. Earlier Phase&nbsp;2 deployment (<code>0.2.0-poc</code>) was also verified via in-place <code>adb install -r</code> onto a physical Samsung <code>SM_A266B</code> (Android SDK&nbsp;37).
+    </p>
+
+    <div class="table-wrap">
+      <div class="table-caption">Table III<br />OmniShare Phased Engineering Progress (Phases 0&ndash;8)</div>
+      <table class="ieee-table">
+        <colgroup>
+          <col style="width: 14%;" />
+          <col style="width: 53%;" />
+          <col style="width: 33%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Milestone Scope</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0&ndash;1</td>
+            <td>Feasibility, 7-layer design, Gradle/Compose init</td>
+            <td><strong>Complete</strong></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>WifiDirectTransport</code>, P2P socket bind, PoC UI</td>
+            <td><strong>Built &amp; ADB-tested</strong></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>OSTP v1 streaming, 256&nbsp;KB chunks, SHA-256 export</td>
+            <td><strong>Built (20/20 tests)</strong></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Room manifests, pause/resume, missing retry, Service</td>
+            <td><strong>Built (22/22 tests)</strong></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Ephemeral X.509, mutual TLS&nbsp;1.3, pinning, SAS, replay guard</td>
+            <td><strong>Built (28/28 tests)</strong></td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>CameraX Pairing QR, history &amp; diagnostics UI</td>
+            <td>Planned next</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td>Chunk/Zstd tuning &amp; 5&ndash;100&nbsp;m field benchmarks</td>
+            <td>Planned</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td>Capability-gated <code>WifiAwareTransport</code> adapter</td>
+            <td>Planned</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="ieee-sec">VI. Benchmark Protocol &amp; Known Limitations</h2>
+    <p class="no-indent">
+      No physical two-device throughput or distance number is claimed before dual-handset field testing. Phase&nbsp;7 defines the hardware evaluation plan in Table&nbsp;IV, keeping raw Wi-Fi PHY rates clearly separate from actual measured application speed.
+    </p>
+
+    <div class="table-wrap">
+      <div class="table-caption">Table IV<br />Planned Two-Device Field Benchmark Matrix (Unmeasured)</div>
+      <table class="ieee-table">
+        <colgroup>
+          <col style="width: 26%;" />
+          <col style="width: 74%;" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Evaluation Variables</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Distance</td>
+            <td>5&nbsp;m, 15&nbsp;m, 30&nbsp;m, 50&nbsp;m, 75&nbsp;m, 100&nbsp;m (indoor vs. outdoor)</td>
+          </tr>
+          <tr>
+            <td>Frequency Band</td>
+            <td>2.4&nbsp;GHz vs. 5&nbsp;GHz (API&nbsp;29+ <code>setGroupOperatingBand</code> hint)</td>
+          </tr>
+          <tr>
+            <td>Chunk Size</td>
+            <td>16&nbsp;KB, 64&nbsp;KB, 256&nbsp;KB, 512&nbsp;KB, 1&nbsp;MB</td>
+          </tr>
+          <tr>
+            <td>File Size</td>
+            <td>100&nbsp;MB, 500&nbsp;MB, 1&nbsp;GB, 5&nbsp;GB, 10&nbsp;GB</td>
+          </tr>
+          <tr>
+            <td>Metrics</td>
+            <td>Setup time, median/min/max goodput, retries, RTT, CPU, RAM, battery, SHA-256 match</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Three practical limits remain documented: (1) 5&nbsp;GHz signals weaken quickly through walls and near 50&ndash;100&nbsp;m, whereas 2.4&nbsp;GHz reaches farther at lower peak speed; (2) FAT32 external SD cards cannot store single files larger than 4&nbsp;GB, so 10&nbsp;GB files must use internal <code>ext4</code>/<code>f2fs</code> storage; and (3) Android apps cannot force arbitrary Wi-Fi channels or guarantee simultaneous Wi-Fi Direct and Wi-Fi Aware operation&nbsp;[8].
+    </p>
+
+    <h2 class="ieee-sec">VII. Conclusion</h2>
+    <p class="no-indent">
+      OmniShare shows how a clean seven-layer Android design and the OSTP v1 binary protocol make fast, reliable, and secure offline device-to-device file transfer practical without routers or internet servers. With Phases&nbsp;0&ndash;5 complete, the platform combines Wi-Fi Direct discovery, interface-bound sockets, 256&nbsp;KB CRC-32/SHA-256 streaming, Room-backed selective chunk resume, Foreground Service protection, mutual TLS&nbsp;1.3 encryption with ephemeral EC&nbsp;P-256 certificates, SAS verification, and monotonic replay guards (28/28 unit tests, 0&nbsp;Lint errors). Next milestones will add CameraX QR pairing and polished diagnostics UI (Phase&nbsp;6), performance tuning and full two-phone field benchmarks (Phase&nbsp;7), and optional Wi-Fi Aware support (Phase&nbsp;8).
+    </p>
+
+    <h2 class="ieee-sec">References</h2>
+    <ul class="ref-list">
+      <li>[1] Wi-Fi Alliance, <em>Wi-Fi Peer-to-Peer (P2P) Technical Specification</em>, Version 1.7, 2016.</li>
+      <li>[2] Google Android Developers, &ldquo;Wi-Fi Direct (Peer-to-Peer) Overview and <code>WifiP2pManager</code> API Reference,&rdquo; Android SDK API 35 Documentation. [Online]. Available: https://developer.android.com/develop/connectivity/wifi/wifip2p</li>
+      <li>[3] E. Rescorla, &ldquo;The Transport Layer Security (TLS) Protocol Version 1.3,&rdquo; IETF RFC 8446, Aug. 2018.</li>
+      <li>[4] National Institute of Standards and Technology (NIST), <em>Secure Hash Standard (SHS)</em>, FIPS PUB 180-4, Aug. 2015.</li>
+      <li>[5] ISO/IEC, <em>Information technology &mdash; Automatic identification and data capture techniques &mdash; QR Code bar code symbology specification</em>, ISO/IEC 18004:2015, 2015.</li>
+      <li>[6] P. Deutsch, &ldquo;GZIP file format specification version 4.3,&rdquo; IETF RFC 1952, May 1996; Y. Collet and M. Kucherawy, &ldquo;Zstandard Compression and the <code>application/zstd</code> Media Type,&rdquo; IETF RFC 8878, Feb. 2021.</li>
+      <li>[7] IEEE, <em>IEEE Standard for Ethernet (CRC-32 Polynomial)</em>, IEEE Std 802.3; J. Stone <em>et al.</em>, &ldquo;Stream Control Transmission Protocol (SCTP) Checksum Change,&rdquo; IETF RFC 3309, Sep. 2002.</li>
+      <li>[8] Google Android Developers, &ldquo;Wi-Fi Aware Overview (<code>WifiAwareManager</code>) and Nearby Wi-Fi Devices Permissions,&rdquo; Android SDK API 26&ndash;35 Documentation. [Online]. Available: https://developer.android.com/develop/connectivity/wifi/wifi-aware</li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <style>
+      .t-title { font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .t-st    { font-family: "Courier New", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; }
+      .t-lbl   { font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="880" height="390" fill="#ffffff"/>
+  <text x="440" y="25" text-anchor="middle" class="t-title">Formal 14-State Transfer Lifecycle (TransferStateMachine)</text>
+
+  <!-- Top happy path row -->
+  <rect x="24" y="54" width="112" height="36" rx="18" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="80" y="76" text-anchor="middle" class="t-st">INITIALIZED</text>
+
+  <rect x="164" y="54" width="112" height="36" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="220" y="76" text-anchor="middle" class="t-st">DISCOVERING</text>
+
+  <rect x="304" y="54" width="96" height="36" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="352" y="76" text-anchor="middle" class="t-st">PAIRING</text>
+
+  <rect x="428" y="54" width="108" height="36" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.5"/>
+  <text x="482" y="76" text-anchor="middle" class="t-st">CONNECTING</text>
+
+  <rect x="564" y="54" width="132" height="36" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="630" y="76" text-anchor="middle" class="t-st">AUTHENTICATING</text>
+
+  <rect x="724" y="54" width="120" height="36" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="784" y="76" text-anchor="middle" class="t-st">READY</text>
+
+  <!-- Top row arrows -->
+  <line x1="136" y1="72" x2="162" y2="72" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="276" y1="72" x2="302" y2="72" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="400" y1="72" x2="426" y2="72" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="536" y1="72" x2="562" y2="72" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="696" y1="72" x2="722" y2="72" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- Direct INITIALIZED -> PAIRING arc -->
+  <path d="M 80 54 Q 216 28 352 52" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+  <!-- Middle row: TRANSFERRING -> VERIFYING -> COMPLETED -->
+  <rect x="588" y="150" width="128" height="40" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="652" y="174" text-anchor="middle" class="t-st">TRANSFERRING</text>
+
+  <rect x="380" y="150" width="118" height="40" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.6"/>
+  <text x="439" y="174" text-anchor="middle" class="t-st">VERIFYING</text>
+
+  <rect x="164" y="150" width="128" height="40" rx="20" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="228" y="174" text-anchor="middle" class="t-st">COMPLETED</text>
+
+  <!-- READY -> TRANSFERRING -->
+  <path d="M 784 90 L 784 170 L 718 170" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="748" y="142" class="t-lbl">START</text>
+
+  <!-- TRANSFERRING -> VERIFYING -> COMPLETED -->
+  <line x1="588" y1="170" x2="500" y2="170" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="544" y="162" text-anchor="middle" class="t-lbl">COMPLETE</text>
+  <line x1="380" y1="170" x2="294" y2="170" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="337" y="162" text-anchor="middle" class="t-lbl">SHA-256 OK</text>
+
+  <!-- Recovery States: PAUSED, INTERRUPTED, RESUMING -->
+  <rect x="500" y="255" width="104" height="36" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="552" y="277" text-anchor="middle" class="t-st">PAUSED</text>
+
+  <rect x="692" y="255" width="128" height="36" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="756" y="277" text-anchor="middle" class="t-st">INTERRUPTED</text>
+
+  <rect x="588" y="330" width="118" height="36" rx="8" fill="#ecfeff" stroke="#0e7490" stroke-width="1.6"/>
+  <text x="647" y="352" text-anchor="middle" class="t-st">RESUMING</text>
+
+  <!-- Recovery edges -->
+  <path d="M 622 190 L 560 253" fill="none" stroke="#b45309" stroke-width="1.4" marker-end="url(#arrAmb)"/>
+  <path d="M 684 190 L 748 253" fill="none" stroke="#b45309" stroke-width="1.4" marker-end="url(#arrAmb)"/>
+  <path d="M 552 291 L 620 328" fill="none" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <path d="M 756 291 L 680 328" fill="none" stroke="#1e293b" stroke-width="1.4" marker-end="url(#arr)"/>
+  <path d="M 647 330 L 647 192" fill="none" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="655" y="226" class="t-lbl">RESUME</text>
+
+  <!-- Terminal Error/Cancel States -->
+  <rect x="164" y="255" width="128" height="36" rx="18" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="228" y="277" text-anchor="middle" class="t-st">FAILED</text>
+
+  <rect x="164" y="330" width="128" height="36" rx="18" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="228" y="352" text-anchor="middle" class="t-st">CANCELLED</text>
+
+  <path d="M 439 190 L 439 273 L 294 273" fill="none" stroke="#b91c1c" stroke-width="1.4" marker-end="url(#arrRed)"/>
+  <text x="368" y="266" text-anchor="middle" class="t-lbl">CRC / Hash / IO Error</text>
+
+  <path d="M 80 90 L 80 348 L 162 348" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <text x="88" y="225" class="t-lbl">User Cancel (any active state)</text>
+</svg>

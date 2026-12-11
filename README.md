@@ -1,292 +1,61 @@
-# OmniShare 📡
+# OmniShare
 
-<div align="center">
+**Decentralized, Offline Peer-to-Peer File-Transfer Platform (Native Android)**
 
-![React](https://img.shields.io/badge/React-18-blue?logo=react)
-![Vite](https://img.shields.io/badge/Vite-6-purple?logo=vite)
-![PWA](https://img.shields.io/badge/PWA-Enabled-success)
-![Offline](https://img.shields.io/badge/100%25-Offline-brightgreen)
-![License](https://img.shields.io/badge/License-MIT-orange)
-
-**Secure, Offline QR-Based File Transfer System**
-
-Transfer files between devices using only QR codes — **no Wi-Fi, Bluetooth, NFC, USB, or Internet required.**
-
-</div>
+OmniShare enables two compatible Android smartphones to discover each other, pair securely (via QR code or peer discovery), establish a direct **Wi-Fi Direct** link, and transfer large files without internet access, mobile data, cloud services, or external Wi-Fi routers.
 
 ---
 
-## 📖 Overview
+## Engineering Targets (Unmeasured Until Real-Device Benchmarks)
 
-OmniShare is a Progressive Web Application (PWA) that enables completely offline file sharing through optical communication.
-
-Instead of relying on any network connection, the application converts files into a sequence of QR codes. Another device scans those QR codes, reconstructs the original file, verifies its integrity, and downloads it locally.
-
-The entire process is **air-gapped**, making it suitable for secure environments where traditional communication channels are unavailable or prohibited.
-
----
-
-## ✨ Features
-
-- 📷 QR-based file transfer
-- 🔒 100% Offline (Air-Gapped)
-- 📦 Automatic Compression
-- ⚡ Binary QR Protocol
-- 🧩 Chunked File Transfer
-- ✔ CRC-32 verification for every chunk
-- 🔐 SHA-256 integrity verification
-- 💾 Resume interrupted transfers
-- 📱 Progressive Web App (Installable)
-- 🌙 Dark / Light Theme
-- 📊 Live transfer statistics
-- ⏱ ETA estimation
-- 📂 IndexedDB persistent storage
-- 🎥 Camera-based QR Scanner
+| Parameter | Target |
+|---|---|
+| Communication range | 30–100 metres |
+| Sustained transfer speed | 50–100 Mbps |
+| Initial platform | Native Android (Kotlin, Jetpack Compose, Material 3) |
+| Network topology | Direct device-to-device (`WifiP2pManager`) |
+| Internet / router dependency | Zero |
+| Maximum initial file target | 10 GB (streamed, resumable) |
+| Security | Ephemeral QR/out-of-band pairing + TLS 1.3 + SHA-256 |
 
 ---
 
-## 🏗 Architecture
+## Current Project Status
+
+- **Phase 0 (Complete):** Environment audit, technical feasibility report, 7-layer architecture, OSTP v1 framing spec, and risk register.
+- **Phase 1 (Complete):** Native Android Gradle project initialized under `android/` (`compileSdk 35`, `minSdk 26`, `targetSdk 35`) with Material 3 Compose shell, `RadioTransport` contract, and `TransferStateMachine` (4 passing unit tests + verified debug APK build).
+- **Phase 2 (Implemented — Pending 2-Device Hardware Test):** `WifiDirectTransport` peer discovery, Group Owner/Client negotiation, interface-bound TCP `TcpMessageChannel`, `PocConnectionCoordinator`, and minimal Material 3 `WifiDirectPocScreen` for bidirectional test-message exchange.
+- **Phase 3 (Implemented — Pending 100 MB 2-Device Hardware Test):** OSTP v1 binary framing (`OstpFrameCodec`), `256 KB` streaming chunking, per-chunk `CRC-32`, streaming `SHA-256` verification, safe `.part` -> `Downloads/OmniShare` export, and `TransferScreen` UI (`0.3.0-mvp`).
+- **Phase 4 (Implemented — Pending 1 GB+ 2-Device Hardware Test):** Room manifest persistence (`transfers` + `received_chunks`), `ChunkTracker` duplicate skipping, pause/resume, selective `MISSING_CHUNK_REQUEST` retransmission, and `TransferForegroundService` (`0.4.0-recovery`).
+- **Phase 5 (Implemented — Unit Tested Over Loopback TLS 1.3):** Ephemeral EC P-256 X.509 v3 certificates (`EphemeralSessionIdentity`), mutual TLS 1.3 socket upgrade & SHA-256 pinning (`TlsSocketFactory`), deterministic 6-digit SAS verification, HMAC pairing token verification, monotonic replay protection, and session TTL expiration (`0.5.0-security`).
+- **Phase 6 (Next):** CameraX Pairing QR scan/generation, full History, Settings, and Diagnostics screens.
+
+---
+
+## Repository Layout
 
 ```text
-             Sender Device
- ┌─────────────────────────────────┐
- │ Select File                     │
- │      │                          │
- │ Compression (Optional)          │
- │      │                          │
- │ Chunk File                      │
- │      │                          │
- │ Binary Encoding                 │
- │      │                          │
- │ Generate QR Sequence            │
- └──────────────┬──────────────────┘
-                │
-          Optical Transfer
-         (Camera + QR Codes)
-                │
- ┌──────────────▼──────────────────┐
- │ Receiver Device                 │
- │ Scan QR Codes                   │
- │ Verify CRC                      │
- │ Store Chunks                    │
- │ Reconstruct File                │
- │ Verify SHA-256                  │
- │ Download Original File          │
- └─────────────────────────────────┘
+omnishare/
+├── android/                  # Native Android Gradle project (Kotlin + Compose + Room + CameraX)
+├── docs/
+│   ├── ARCHITECTURE.md       # 7-layer architecture, OSTP binary protocol & state machine
+│   ├── DEVELOPMENT.md        # SDK, JDK, Gradle & ADB build/install instructions
+│   ├── FEASIBILITY.md        # Radio, speed, range, OS & security feasibility audit
+│   ├── NETWORKING.md         # RadioTransport & Wi-Fi Direct lifecycle details
+│   ├── ROADMAP.md            # Phases 0–8 plan & risk register
+│   ├── SECURITY.md           # TLS 1.3, cert pinning, replay protection & storage safety
+│   └── TESTING.md            # Unit, instrumentation, failure & benchmark plan
+├── CHANGELOG.md
+└── omnishare_wifidirect_qr_flowchart.png
 ```
 
 ---
 
-# 🚀 Tech Stack
+## Quick Build & Test
 
-| Category | Technologies |
-|----------|--------------|
-| Frontend | React 18 |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| QR Generation | qrcode, qrcode-generator |
-| QR Decoding | jsQR |
-| Compression | Pako |
-| Storage | IndexedDB |
-| Hashing | SHA-256 |
-| Error Detection | CRC-32 |
-| Icons | Lucide React |
-| PWA | vite-plugin-pwa |
-
----
-
-# 📂 Project Structure
-
-```
-src/
-│
-├── components/
-│   ├── Encoder/
-│   ├── Decoder/
-│   └── Header
-│
-├── context/
-│   └── TransferContext
-│
-├── lib/
-│   ├── binaryProtocol
-│   ├── chunker
-│   ├── compression
-│   ├── crc32
-│   ├── estimator
-│   ├── hash
-│   ├── reconstruction
-│   └── storage
-│
-├── workers/
-│   └── qrGenerator.worker
-│
-└── tests/
+```powershell
+cd d:\College\omnishare\android
+.\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
----
-
-# ⚙ Installation
-
-Clone the repository
-
-```bash
-git clone https://github.com/OrbIndraneel/OmniShare.git
-```
-
-Move into the project
-
-```bash
-cd OmniShare
-```
-
-Install dependencies
-
-```bash
-npm install
-```
-
-Start development server
-
-```bash
-npm run dev
-```
-
-Build for production
-
-```bash
-npm run build
-```
-
-Preview production build
-
-```bash
-npm run preview
-```
-
----
-
-# 📱 Usage
-
-### Sender
-
-1. Open OmniShare
-2. Select **Send**
-3. Upload a file
-4. Enable compression (optional)
-5. Generate QR sequence
-6. Display QR codes
-
----
-
-### Receiver
-
-1. Open OmniShare
-2. Select **Receive**
-3. Allow camera access
-4. Scan metadata QR
-5. Scan all QR chunks
-6. Download reconstructed file
-
----
-
-# 🔒 Security
-
-Every transfer is protected using:
-
-- CRC-32 validation for every QR chunk
-- SHA-256 verification after reconstruction
-- Binary transfer protocol
-- Offline optical transmission
-- No cloud storage
-- No external servers
-- No Internet dependency
-
----
-
-# 🌍 Progressive Web App
-
-OmniShare can be installed like a native application.
-
-Features include:
-
-- Offline support
-- Installable
-- Fast loading
-- Local storage
-- Background caching
-
----
-
-# 🧪 Testing
-
-Run all tests
-
-```bash
-npm test
-```
-
----
-
-# 📈 Future Improvements
-
-- [ ] Multi-file transfer
-- [ ] Folder transfer
-- [ ] Adaptive QR sizing
-- [ ] Higher transfer speed
-- [ ] Encryption before encoding
-- [ ] Reed-Solomon error correction
-- [ ] Mobile optimized scanning
-- [ ] Cross-platform desktop application
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-
-2. Create your feature branch
-
-```bash
-git checkout -b feature/amazing-feature
-```
-
-3. Commit changes
-
-```bash
-git commit -m "Add amazing feature"
-```
-
-4. Push
-
-```bash
-git push origin feature/amazing-feature
-```
-
-5. Open a Pull Request
-
----
-
-# 👨‍💻 Author
-
-**Indraneel Mandal**
-
-- GitHub: https://github.com/OrbIndraneel
-
----
-
-# ⭐ Support
-
-If you found this project useful, consider giving it a ⭐ on GitHub.
-
-It helps others discover the project and supports future development.
-
----
-
-<div align="center">
-
-**Built with ❤️ using React, Vite and QR Technology**
-
-</div>
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for SDK/JDK configuration and `adb install` steps.
