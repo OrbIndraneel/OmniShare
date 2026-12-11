@@ -85,6 +85,12 @@ class OstpTransferCoordinator(
     private val _localPairingToken = MutableStateFlow(localIdentity.pairingToken)
     val localPairingToken: StateFlow<String> = _localPairingToken.asStateFlow()
 
+    private val _localExpiresAtEpochMs = MutableStateFlow(localIdentity.expiresAtEpochMs)
+    val localExpiresAtEpochMs: StateFlow<Long> = _localExpiresAtEpochMs.asStateFlow()
+
+    private val _isPinnedPeerConfigured = MutableStateFlow(false)
+    val isPinnedPeerConfigured: StateFlow<Boolean> = _isPinnedPeerConfigured.asStateFlow()
+
     @Volatile
     private var expectedPeerFingerprint: String? = null
 
@@ -120,6 +126,11 @@ class OstpTransferCoordinator(
     fun updatePairingSecurityConfig(expectedFingerprint: String?, pairingSecret: String?) {
         expectedPeerFingerprint = expectedFingerprint?.trim()?.takeIf { it.isNotEmpty() }
         sharedPairingSecret = pairingSecret?.trim()?.takeIf { it.isNotEmpty() }
+        _isPinnedPeerConfigured.value = (expectedPeerFingerprint != null)
+    }
+
+    fun updatePreferredChunkSize(chunkSizeBytes: Int) {
+        session.updatePreferredChunkSize(chunkSizeBytes)
     }
 
     fun rotateEphemeralIdentity() {
@@ -129,6 +140,7 @@ class OstpTransferCoordinator(
         _localFingerprintShort.value = fresh.shortFingerprint()
         _localFingerprintHex.value = fresh.sha256FingerprintHex
         _localPairingToken.value = fresh.pairingToken
+        _localExpiresAtEpochMs.value = fresh.expiresAtEpochMs
         old.wipe()
     }
 

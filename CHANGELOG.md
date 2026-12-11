@@ -1,5 +1,12 @@
 # Changelog
 
+## [Phase 6] - QR Pairing & Polished Material 3 UI
+- Added compact out-of-band pairing codec (`PairingQrCodec`), ZXing matrix/bitmap generator (`QrBitmapGenerator`), CameraX `ImageAnalysis` QR analyzer (`CameraXQrAnalyzer`), and `QrPairingCoordinator`.
+- Moved `OstpTransferCoordinator`, `QrPairingCoordinator`, `SettingsRepository`, and Foreground Service lifecycle coordination into `AppContainer` so transfers, pins, and settings persist cleanly across screens.
+- Added `HomeScreen`, `PairingScreen` (Show My QR + CameraX Scan Peer QR + manual code fallback), `HistoryScreen` (All/Completed/Interrupted/Failed filter chips + Resume/Delete), `DiagnosticsScreen` (strictly OS-reported & measured telemetry), and `SettingsScreen` (System/Dark/Light theme, preferred band, chunk size, strict QR pin, temp cache cleaner).
+- Wired floating capsule Bottom Dock + TopHeader pill controls in `MainActivity`, bumped app version to `0.6.0-qr-ui` (`versionCode = 6`), and added `PairingQrCodecTest`.
+- Applied Preview A **Obsidian Black, Golden (`#F5B700`), and Yellow-Green (`#A3E635`)** design system (`OmniShareColors`, `Components.kt`) with dual hero Send/Receive tiles, contour wave header, folder summary cards, and dark window startup theme.
+
 ## [Phase 5] - Security (TLS 1.3, Pinning, SAS & Replay Protection)
 - Added `EphemeralSessionIdentity` + pure-Kotlin `Asn1X509Builder` (`core/security`) generating per-session EC P-256 (`secp256r1`) keypairs, self-signed X.509 v3 certificates (`SHA256withECDSA`), `SecureRandom` 128-bit session IDs, pairing tokens, and 6-digit SAS codes.
 - Added `TlsSocketFactory` (`core/security`) upgrading P2P TCP sockets to mutual-authenticated TLS 1.3 (`needClientAuth = true`) with constant-time SHA-256 fingerprint pinning (`EphemeralPinningTrustManager`).

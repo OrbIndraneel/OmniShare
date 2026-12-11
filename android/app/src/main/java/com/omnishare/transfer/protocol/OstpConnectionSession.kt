@@ -106,7 +106,8 @@ interface OstpTransferStorageCallbacks {
  */
 class OstpConnectionSession(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val preferredChunkSize: Int = StreamChunkReader.DEFAULT_CHUNK_SIZE
+    @Volatile
+    private var preferredChunkSize: Int = StreamChunkReader.DEFAULT_CHUNK_SIZE
 ) {
     companion object {
         const val DEFAULT_OSTP_PORT = 8989
@@ -388,6 +389,10 @@ class OstpConnectionSession(
 
     fun confirmSasVerified() {
         _securityInfo.value = _securityInfo.value?.copy(sasConfirmedByUser = true)
+    }
+
+    fun updatePreferredChunkSize(chunkSizeBytes: Int) {
+        preferredChunkSize = chunkSizeBytes.coerceIn(16 * 1024, 1024 * 1024)
     }
 
     private fun readValidatedFrame(input: DataInputStream): OstpFrame? {

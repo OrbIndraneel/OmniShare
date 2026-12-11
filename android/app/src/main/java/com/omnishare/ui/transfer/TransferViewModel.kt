@@ -3,20 +3,16 @@ package com.omnishare.ui.transfer
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.omnishare.OmniShareApplication
-import com.omnishare.connection.session.OstpTransferCoordinator
 import com.omnishare.connection.session.OstpTransportStatus
 import com.omnishare.core.common.TransferState
 import com.omnishare.core.security.SecuritySessionInfo
+import com.omnishare.core.security.TrustMode
 import com.omnishare.core.storage.SelectedFileInfo
 import com.omnishare.data.database.TransferManifestEntity
-import com.omnishare.service.TransferForegroundService
-import com.omnishare.transfer.protocol.ExistingReceiveManifest
 import com.omnishare.transfer.protocol.FileMetadataPayload
-import com.omnishare.transfer.protocol.OstpTransferStorageCallbacks
 import com.omnishare.transfer.protocol.TransferPausedException
 import com.omnishare.transfer.protocol.TransferProgressSnapshot
 import com.omnishare.transport.api.LinkInfo
@@ -25,107 +21,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.File
 import java.io.IOException
-import java.util.UUID
 
 class TransferViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = application as OmniShareApplication
     private val fileStorage = app.container.fileStorage
-    private val transport = app.container.wifiDirectTransport
     private val manifestRepo = app.container.manifestRepository
-
-    private val storageCallbacks = object : OstpTransferStorageCallbacks {
-        override fun hasEnoughSpace(requiredBytes: Long): Boolean =
-            fileStorage.hasEnoughSpace(requiredBytes)
-
-        override fun createTempPartFile(transferId: String): File =
-            fileStorage.createTempPartFile(transferId)
-
-        override fun publishVerifiedFile(partFile: File, fileName: String, mimeType: String): String =
-            fileStorage.promoteVerifiedFile(partFile, fileName, mimeType).locationDescription
-
-        override suspend fun onManifestCreated(
-            meta: FileMetadataPayload,
-            direction: String,
-            tempFilePath: String?,
-            sourceUri: String?
-        ) {
-            val now = System.currentTimeMillis()
-            manifestRepo.saveManifest(
-                TransferManifestEntity(
-                    transferId = meta.transferId,
-                    direction = direction,
-                    peerId = if (direction == "SEND") meta.receiverId else meta.senderId,
-                    peerName = if (direction == "SEND") meta.receiverId else meta.senderId,
-                    fileName = meta.fileName,
-                    mimeType = meta.mimeType,
-                    fileSize = meta.fileSize,
-                    chunkSize = meta.chunkSize,
-                    totalChunks = meta.totalChunks,
-                    expectedSha256 = meta.sha256Hex,
-                    sourceUriString = sourceUri,
-                    tempFilePath = tempFilePath,
-                    savedLocation = null,
-                    state = TransferState.TRANSFERRING.name,
-                    bytesTransferred = 0L,
-                    chunksCompleted = 0,
-                    createdAt = now,
-                    updatedAt = now,
-                    completedAt = null
-                )
-            )
-        }
-
-        override suspend fun getExistingReceiveManifest(transferId: String): ExistingReceiveManifest? {
-            val manifest = manifestRepo.getTransfer(transferId) ?: return null
-            if (manifest.direction != "RECEIVE" || manifest.completedAt != null) return null
-            val partFile = manifest.tempFilePath?.let { File(it) }
-                ?: fileStorage.openOrCreateTempPartFile(transferId)
-            val storedIndices = manifestRepo.getStoredChunkIndices(transferId).toSet()
-            val storedBytes = manifestRepo.getStoredBytesSum(transferId)
-            return ExistingReceiveManifest(
-                partFile = partFile,
-                fileSize = manifest.fileSize,
-                totalChunks = manifest.totalChunks,
-                chunkSize = manifest.chunkSize,
-                storedChunkIndices = storedIndices,
-                storedBytes = storedBytes
-            )
-        }
-
-        override suspend fun recordChunkStored(
-            transferId: String,
-            chunkIndex: Int,
-            crc32: Long,
-            byteLength: Int
-        ): Boolean = manifestRepo.recordChunkIfNew(transferId, chunkIndex, crc32, byteLength)
-
-        override suspend fun updateManifestProgress(
-            transferId: String,
-            state: TransferState,
-            bytesTransferred: Long,
-            chunksCompleted: Int
-        ) {
-            manifestRepo.updateProgress(transferId, state, bytesTransferred, chunksCompleted)
-        }
-
-        override suspend fun markManifestCompleted(transferId: String, savedLocation: String?) {
-            manifestRepo.markCompleted(transferId, savedLocation)
-        }
-    }
-
-    private val coordinator = OstpTransferCoordinator(
-        radioTransport = transport,
-        scope = viewModelScope,
-        storageCallbacks = storageCallbacks,
-        localDeviceId = UUID.randomUUID().toString().take(8),
-        localDeviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
-    )
+    private val coordinator = app.container.ostpCoordinator
+    private val settingsRepo = app.container.settingsRepository
 
     val transportStatus: StateFlow<OstpTransportStatus> = coordinator.transportStatus
     val linkInfo: StateFlow<LinkInfo?> = coordinator.linkInfo
@@ -154,42 +60,6 @@ class TransferViewModel(application: Application) : AndroidViewModel(application
 
     init {
         coordinator.refreshFromCurrentTransport()
-        observeForegroundServiceSync()
-    }
-
-    private fun observeForegroundServiceSync() {
-        viewModelScope.launch {
-            combine(transferState, progress) { state, snap -> state to snap }
-                .collect { (state, snap) ->
-                    when (state) {
-                        TransferState.TRANSFERRING,
-                        TransferState.RESUMING,
-                        TransferState.VERIFYING -> {
-                            val pct = if (snap.totalBytes > 0L) {
-                                ((snap.bytesTransferred * 100L) / snap.totalBytes).toInt().coerceIn(0, 100)
-                            } else {
-                                -1
-                            }
-                            TransferForegroundService.startOrUpdate(
-                                context = app,
-                                title = if (snap.isOutgoing) "Sending ${snap.fileName}" else "Receiving ${snap.fileName}",
-                                status = snap.statusNote,
-                                progressPercent = pct
-                            )
-                        }
-
-                        TransferState.COMPLETED,
-                        TransferState.FAILED,
-                        TransferState.CANCELLED,
-                        TransferState.PAUSED,
-                        TransferState.INTERRUPTED -> {
-                            TransferForegroundService.stop(app)
-                        }
-
-                        else -> Unit
-                    }
-                }
-        }
     }
 
     fun onFilePicked(uri: Uri) {
@@ -269,6 +139,13 @@ class TransferViewModel(application: Application) : AndroidViewModel(application
         mimeType: String,
         existingManifest: TransferManifestEntity?
     ) {
+        if (settingsRepo.settings.value.requireStrictQrPin &&
+            securityInfo.value?.trustMode != TrustMode.FINGERPRINT_PINNED
+        ) {
+            _uiMessage.value = "Strict QR Pin setting enabled: pair via QR code or enter peer pin first."
+            return
+        }
+
         viewModelScope.launch {
             val resolver = app.contentResolver
             val result = coordinator.sendFile(
@@ -342,11 +219,5 @@ class TransferViewModel(application: Application) : AndroidViewModel(application
             fileStorage.deleteTempPartFile(manifest.transferId)
             manifestRepo.deleteTransfer(manifest.transferId)
         }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        TransferForegroundService.stop(app)
-        coordinator.close()
     }
 }

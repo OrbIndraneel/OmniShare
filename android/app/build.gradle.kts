@@ -13,8 +13,8 @@ android {
         applicationId = "com.omnishare"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0-security"
+        versionCode = 6
+        versionName = "0.6.0-qr-ui"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

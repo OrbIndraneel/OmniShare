@@ -4,30 +4,65 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.WifiFind
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.omnishare.data.repository.ThemeMode
+import com.omnishare.ui.diagnostics.DiagnosticsScreen
 import com.omnishare.ui.discovery.WifiDirectPocScreen
+import com.omnishare.ui.history.HistoryScreen
+import com.omnishare.ui.home.HomeScreen
+import com.omnishare.ui.pairing.PairingScreen
+import com.omnishare.ui.settings.SettingsScreen
+import com.omnishare.ui.theme.OmniShareColors
+import com.omnishare.ui.theme.OmniShareIconPillButton
 import com.omnishare.ui.theme.OmniShareTheme
 import com.omnishare.ui.transfer.TransferScreen
 
@@ -35,145 +70,309 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val settingsRepo = (application as OmniShareApplication).container.settingsRepository
         setContent {
-            OmniShareTheme {
-                OmniShareNavHost()
+            val settings by settingsRepo.settings.collectAsState()
+            val darkTheme = when (settings.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+            }
+            OmniShareTheme(darkTheme = darkTheme) {
+                OmniShareNavHost(isDarkTheme = darkTheme)
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OmniShareNavHost() {
+fun OmniShareNavHost(isDarkTheme: Boolean = true) {
     val navController = rememberNavController()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "OmniShare",
-                        fontWeight = FontWeight.Bold
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route ?: "home"
+
+    fun navigateTopLevel(route: String) {
+        if (currentRoute != route) {
+            navController.navigate(route) {
+                popUpTo("home") { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
+    val topTitle = when (currentRoute) {
+        "home" -> "OFFLINE DIRECT LINK"
+        "discovery" -> "Nearby Peers"
+        "pairing" -> "QR Security Pair"
+        "transfer" -> "Transfer"
+        "history" -> "My Transfers"
+        "diagnostics" -> "Radio & Link"
+        "settings" -> "Settings"
+        else -> "OmniShare"
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                if (isDarkTheme) {
+                    Brush.verticalGradient(
+                        listOf(
+                            Color(0xFF17140B),
+                            OmniShareColors.ObsidianBg,
+                            Color(0xFF0C100B)
+                        )
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.background,
+                            MaterialTheme.colorScheme.background
+                        )
                     )
                 }
             )
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = "home",
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            composable("home") {
-                HomeDashboardPlaceholder(
-                    onOpenDiscovery = { navController.navigate("discovery") },
-                    onOpenTransfer = { navController.navigate("transfer") },
-                    onOpenDiagnostics = { navController.navigate("diagnostics") }
-                )
-            }
-            composable("discovery") {
-                WifiDirectPocScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenTransfer = { navController.navigate("transfer") }
-                )
-            }
-            composable("transfer") {
-                TransferScreen(
-                    onBack = { navController.popBackStack() },
-                    onOpenDiscovery = { navController.navigate("discovery") }
-                )
-            }
-            composable("diagnostics") {
-                PhasePlaceholderScreen(
-                    title = "Network Diagnostics (Phase 6/7)",
-                    description = "Measured P2P link info, frequency band, and throughput telemetry will appear here once hardware benchmarks run.",
-                    onBack = { navController.popBackStack() }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeDashboardPlaceholder(
-    onOpenDiscovery: () -> Unit,
-    onOpenTransfer: () -> Unit,
-    onOpenDiagnostics: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Decentralized Offline P2P Transfer",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                OmniShareTopHeader(
+                    title = topTitle,
+                    isHome = currentRoute == "home",
+                    onBack = { navController.popBackStack() },
+                    onOpenDiscovery = { navigateTopLevel("discovery") },
+                    onOpenPairing = { navigateTopLevel("pairing") },
+                    onOpenDiagnostics = { navigateTopLevel("diagnostics") },
+                    onOpenSettings = { navigateTopLevel("settings") }
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Phase 5 Security active: mutual TLS 1.3 with ephemeral EC P-256 certificates, SHA-256 pinning, SAS verification, replay protection, and resumable Room manifests.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            bottomBar = {
+                FloatingBottomDock(
+                    currentRoute = currentRoute,
+                    onHome = { navigateTopLevel("home") },
+                    onQuickTransfer = { navigateTopLevel("transfer") },
+                    onFiles = { navigateTopLevel("history") }
                 )
             }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(
-                onClick = onOpenDiscovery,
-                modifier = Modifier.weight(1f)
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = "home",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                Text("Wi-Fi Direct PoC")
+                composable("home") {
+                    HomeScreen(
+                        onOpenDiscovery = { navigateTopLevel("discovery") },
+                        onOpenPairing = { navigateTopLevel("pairing") },
+                        onOpenTransfer = { navigateTopLevel("transfer") },
+                        onOpenHistory = { navigateTopLevel("history") },
+                        onOpenDiagnostics = { navigateTopLevel("diagnostics") }
+                    )
+                }
+                composable("discovery") {
+                    WifiDirectPocScreen(
+                        onOpenTransfer = { navigateTopLevel("transfer") }
+                    )
+                }
+                composable("pairing") {
+                    PairingScreen(
+                        onOpenTransfer = { navigateTopLevel("transfer") },
+                        onOpenDiscovery = { navigateTopLevel("discovery") }
+                    )
+                }
+                composable("transfer") {
+                    TransferScreen(
+                        onOpenDiscovery = { navigateTopLevel("discovery") }
+                    )
+                }
+                composable("history") {
+                    HistoryScreen(
+                        onOpenTransfer = { navigateTopLevel("transfer") }
+                    )
+                }
+                composable("diagnostics") {
+                    DiagnosticsScreen()
+                }
+                composable("settings") {
+                    SettingsScreen()
+                }
             }
-            Button(
-                onClick = onOpenTransfer,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("File Transfer")
-            }
-        }
-
-        OutlinedButton(
-            onClick = onOpenDiagnostics,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Diagnostics")
         }
     }
 }
 
 @Composable
-private fun PhasePlaceholderScreen(
+private fun OmniShareTopHeader(
     title: String,
-    description: String,
-    onBack: () -> Unit
+    isHome: Boolean,
+    onBack: () -> Unit,
+    onOpenDiscovery: () -> Unit,
+    onOpenPairing: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        if (isHome) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OmniShareIconPillButton(
+                    icon = Icons.Default.WifiFind,
+                    contentDescription = "Wi-Fi Direct Discovery",
+                    onClick = onOpenDiscovery
+                )
+                OmniShareIconPillButton(
+                    icon = Icons.Default.QrCodeScanner,
+                    contentDescription = "QR Pairing",
+                    onClick = onOpenPairing
+                )
+            }
+        } else {
+            OmniShareIconPillButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                onClick = onBack
+            )
+        }
+
+        if (isHome) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.secondary
+            )
+        } else {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OmniShareIconPillButton(
+                icon = Icons.Default.Info,
+                contentDescription = "Diagnostics",
+                onClick = onOpenDiagnostics
+            )
+            OmniShareIconPillButton(
+                icon = Icons.Default.Settings,
+                contentDescription = "Settings",
+                onClick = onOpenSettings
+            )
+        }
+    }
+}
+
+@Composable
+private fun FloatingBottomDock(
+    currentRoute: String,
+    onHome: () -> Unit,
+    onQuickTransfer: () -> Unit,
+    onFiles: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+            shadowElevation = 10.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DockNavItem(
+                    icon = Icons.Default.Home,
+                    label = "Home",
+                    selected = currentRoute == "home",
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                    onClick = onHome
+                )
+                Box(modifier = Modifier.size(54.dp))
+                DockNavItem(
+                    icon = Icons.Default.Folder,
+                    label = "Files",
+                    selected = currentRoute == "history",
+                    selectedColor = MaterialTheme.colorScheme.secondary,
+                    onClick = onFiles
+                )
+            }
+        }
+
+        // Raised Central Circular Quick Transfer (+) FAB matching Preview A
+        Box(
+            modifier = Modifier
+                .offset(y = (-14).dp)
+                .size(56.dp)
+                .shadow(12.dp, CircleShape)
+                .clip(CircleShape)
+                .background(OmniShareColors.GoldLimeHorizontalBrush)
+                .border(3.dp, MaterialTheme.colorScheme.background, CircleShape)
+                .clickable(onClick = onQuickTransfer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "Send or Receive Transfer",
+                tint = OmniShareColors.ObsidianBg,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun DockNavItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    selectedColor: Color,
+    onClick: () -> Unit
+) {
+    val tint = if (selected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = tint,
+            modifier = Modifier.size(21.dp)
         )
         Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = tint
         )
-        OutlinedButton(onClick = onBack) {
-            Text("Back")
-        }
     }
 }

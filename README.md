@@ -28,7 +28,8 @@ OmniShare enables two compatible Android smartphones to discover each other, pai
 - **Phase 3 (Implemented — Pending 100 MB 2-Device Hardware Test):** OSTP v1 binary framing (`OstpFrameCodec`), `256 KB` streaming chunking, per-chunk `CRC-32`, streaming `SHA-256` verification, safe `.part` -> `Downloads/OmniShare` export, and `TransferScreen` UI (`0.3.0-mvp`).
 - **Phase 4 (Implemented — Pending 1 GB+ 2-Device Hardware Test):** Room manifest persistence (`transfers` + `received_chunks`), `ChunkTracker` duplicate skipping, pause/resume, selective `MISSING_CHUNK_REQUEST` retransmission, and `TransferForegroundService` (`0.4.0-recovery`).
 - **Phase 5 (Implemented — Unit Tested Over Loopback TLS 1.3):** Ephemeral EC P-256 X.509 v3 certificates (`EphemeralSessionIdentity`), mutual TLS 1.3 socket upgrade & SHA-256 pinning (`TlsSocketFactory`), deterministic 6-digit SAS verification, HMAC pairing token verification, monotonic replay protection, and session TTL expiration (`0.5.0-security`).
-- **Phase 6 (Next):** CameraX Pairing QR scan/generation, full History, Settings, and Diagnostics screens.
+- **Phase 6 (Implemented — QR Pairing & Polished UI):** Compact `PairingQrCodec`, ZXing QR generation (`QrBitmapGenerator`), live CameraX `ImageAnalysis` QR scanner (`CameraXQrAnalyzer`), unified `AppContainer`, persisted `SettingsRepository` (theme, band, chunk size, strict pin), and full Material 3 navigation across `HomeScreen`, `WifiDirectPocScreen`, `PairingScreen`, `TransferScreen`, `HistoryScreen`, `DiagnosticsScreen`, and `SettingsScreen` (`0.6.0-qr-ui`).
+- **Phase 7 (Next):** Adaptive chunking, optional compression, performance tuning, and real two-phone 5–100 m benchmarks.
 
 ---
 

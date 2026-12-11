@@ -52,6 +52,18 @@ class TransferFileStorage(private val context: Context) {
         File(transfersDir, "$safeId.part").delete()
     }
 
+    fun tempStagingBytes(): Long =
+        transfersDir.listFiles()?.sumOf { it.length() } ?: 0L
+
+    fun clearAllTempPartFiles(): Long {
+        var cleared = 0L
+        transfersDir.listFiles()?.forEach { file ->
+            val len = file.length()
+            if (file.delete()) cleared += len
+        }
+        return cleared
+    }
+
     fun availableBytes(): Long {
         val stat = StatFs(transfersDir.absolutePath)
         return stat.availableBytes

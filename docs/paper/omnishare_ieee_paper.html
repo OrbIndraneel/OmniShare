@@ -222,11 +222,11 @@
 
   <main class="two-col">
     <div class="abstract-block">
-      <span class="lead-italic">Abstract&mdash;</span>Conventional mobile file sharing usually needs internet access, cloud servers, or a Wi-Fi router, which makes it unusable during disasters, in remote areas, or in air-gapped rooms. Earlier QR-code prototypes can send files without any radio signals, yet standard QR codes hold very little data per frame (at most 2,953 bytes in Version&nbsp;40), making large transfers too slow. This paper presents <strong>OmniShare</strong>, a modular Android peer-to-peer (P2P) file-transfer platform that uses Wi-Fi Direct (<code>WifiP2pManager</code>), a clean seven-layer architecture, and a custom binary protocol called the <strong>OmniShare Transfer Protocol (OSTP v1)</strong>. OmniShare separates radio discovery from upper transfer logic using a <code>RadioTransport</code> interface, binds sockets directly to the P2P network interface, and manages every transfer through a 14-state machine with streaming 256&nbsp;KB chunks, per-chunk CRC-32 checks, and full-file SHA-256 verification. With Phase&nbsp;4 and Phase&nbsp;5 completed, OmniShare persists manifests in a local Room/SQLite database, resumes interrupted transfers by sending only missing chunks under a Foreground Service, and protects every transfer inside mutual <strong>TLS&nbsp;1.3</strong> with ephemeral EC&nbsp;P-256 X.509 certificates, SHA-256 fingerprint pinning, a 6-digit Short Authentication String (SAS), monotonic replay guards, and session expiration. Through Phase&nbsp;5, all 28 JVM unit tests pass&mdash;including mutual TLS&nbsp;1.3 file transfer, MitM certificate rejection, and replay-frame rejection&mdash;with zero Android Lint errors and a verified <code>0.5.0-security</code> APK, while multi-device 50&ndash;100&nbsp;Mbps and 30&ndash;100&nbsp;m radio targets remain structured for real-handset field testing.
+      <span class="lead-italic">Abstract&mdash;</span>Conventional mobile file sharing usually needs internet access, cloud servers, or a Wi-Fi router, which makes it unusable during disasters, in remote areas, or in air-gapped rooms. Earlier QR-code prototypes can send files without any radio signals, yet standard QR codes hold very little data per frame (at most 2,953 bytes in Version&nbsp;40), making large transfers too slow. This paper presents <strong>OmniShare</strong>, a modular Android peer-to-peer (P2P) file-transfer platform that uses Wi-Fi Direct (<code>WifiP2pManager</code>), a clean seven-layer architecture, and a custom binary protocol called the <strong>OmniShare Transfer Protocol (OSTP v1)</strong>. OmniShare separates radio discovery from upper transfer logic using a <code>RadioTransport</code> interface, binds sockets directly to the P2P network interface, and manages every transfer through a 14-state machine with streaming 256&nbsp;KB chunks, per-chunk CRC-32 checks, and full-file SHA-256 verification. With Phase&nbsp;4 and Phase&nbsp;5 completed, OmniShare persists manifests in a local Room/SQLite database, resumes interrupted transfers by sending only missing chunks under a Foreground Service, and protects every transfer inside mutual <strong>TLS&nbsp;1.3</strong> with ephemeral EC&nbsp;P-256 X.509 certificates, SHA-256 fingerprint pinning, a 6-digit Short Authentication String (SAS), monotonic replay guards, and session expiration. Through Phase&nbsp;5 and Phase&nbsp;6, OmniShare also completes out-of-band CameraX QR pairing and a full Material&nbsp;3 interface&mdash;including <code>PairingQrCodec</code>, ZXing QR generation, offline Y-plane CameraX scanning, a shared application-wide <code>AppContainer</code>, and dedicated Home, History, strictly real-telemetry Diagnostics, and Settings screens. Through Phase&nbsp;6, all 31 JVM unit tests pass with zero Android Lint errors and a verified <code>0.6.0-qr-ui</code> APK, while multi-device 50&ndash;100&nbsp;Mbps and 30&ndash;100&nbsp;m radio targets remain structured for Phase&nbsp;7 real-handset field testing.
     </div>
 
     <div class="keywords-block">
-      <span class="lead-italic">Index Terms&mdash;</span>peer-to-peer file transfer, Wi-Fi Direct, Android networking, TLS 1.3, certificate pinning, replay protection, resumable transfer, Room SQLite, SHA-256.
+      <span class="lead-italic">Index Terms&mdash;</span>peer-to-peer file transfer, Wi-Fi Direct, Android networking, TLS 1.3, CameraX QR pairing, certificate pinning, replay protection, resumable transfer, Room SQLite.
     </div>
 
     <h2 class="ieee-sec">I. Introduction</h2>
@@ -239,12 +239,13 @@
     <p>
       To overcome that bottleneck using only standard smartphones, OmniShare uses <strong>Android Wi-Fi Direct</strong>&nbsp;[1], [2] for fast peer-to-peer data transfer while keeping small QR codes for quick pairing and preserving optical transfer as an independent fallback. The platform targets 50&ndash;100&nbsp;Mbps sustained speed, 30&ndash;100&nbsp;m range, and resumable transfers up to 10&nbsp;GB. Because radio throughput depends heavily on real hardware and walls, these numbers are treated strictly as <em>engineering targets</em> until measured on two physical phones.
     </p>
-    <p>This paper explains the complete OmniShare design and reports verified progress across Phases&nbsp;0 through&nbsp;5:</p>
+    <p>This paper explains the complete OmniShare design and reports verified progress across Phases&nbsp;0 through&nbsp;6:</p>
     <ol>
       <li>A seven-layer modular Android structure that keeps Wi-Fi Direct hardware code isolated behind a simple <code>RadioTransport</code> contract.</li>
       <li><strong>OSTP v1</strong>, a 20-byte length-prefixed binary stream protocol with 14 frame types, 256&nbsp;KB streaming chunks, per-chunk CRC-32 checks, and full-file SHA-256 verification.</li>
       <li>Crash-safe <strong>reliability and recovery</strong> (Phase&nbsp;4): Room/SQLite manifests, O(1) duplicate chunk detection, pause/resume sending only missing chunks, and a Foreground Service with wake and Wi-Fi locks.</li>
       <li>End-to-end <strong>authenticated encryption</strong> (Phase&nbsp;5): ephemeral EC&nbsp;P-256 X.509 certificates, mutual TLS&nbsp;1.3 socket upgrade, SHA-256 certificate pinning, 6-digit SAS verification, HMAC pairing proofs, replay protection, and session TTL expiry.</li>
+      <li>User-ready <strong>QR pairing and Material&nbsp;3 UX</strong> (Phase&nbsp;6): compact 190-byte QR codes generated by ZXing and decoded offline by CameraX, paired with Home, Discovery, Pairing, Transfer, filtered History, non-fabricated Diagnostics, and Settings screens.</li>
     </ol>
 
     <h2 class="ieee-sec">II. System Architecture &amp; Transport Abstraction</h2>
@@ -390,13 +391,28 @@
       <figcaption>Fig. 5. Phase&nbsp;4 Room manifest persistence, <code>BitSet</code> duplicate/missing tracking, selective chunk recovery, and Foreground Service protection.</figcaption>
     </figure>
 
+    <h3 class="ieee-sub">E. Phase 6: CameraX QR Pairing &amp; Shared Material 3 Interface</h3>
+    <p class="no-indent">
+      Security only works if everyday users can verify it effortlessly without typing 64-character hex strings. Phase&nbsp;6 connects QR out-of-band pairing directly to the mutual TLS&nbsp;1.3 engine across five screens managed by one shared <code>AppContainer</code> (Fig.&nbsp;7):
+    </p>
+    <ol>
+      <li><strong>Compact Pairing Payloads:</strong> <code>PairingQrCodec</code> serializes the device name, Wi-Fi Direct MAC, OSTP port, EC&nbsp;P-256 SHA-256 fingerprint, pairing token, and 4-hour expiry timestamp into a short <code>OMNISHARE1|...</code> string (&approx;190&nbsp;bytes) that stays sparse and scans rapidly.</li>
+      <li><strong>Offline CameraX Scanning:</strong> <code>PairingScreen</code> generates high-contrast ZXing bitmaps (<code>QrBitmapGenerator</code>) and runs <code>CameraXQrAnalyzer</code> locally on camera Y-plane luminance frames (with a manual paste fallback for testing). Scanning a peer QR automatically pins its certificate in <code>OstpTransferCoordinator</code> and connects the Wi-Fi Direct group if discovered.</li>
+      <li><strong>Unified Multi-Screen Workflow:</strong> Moving <code>OstpTransferCoordinator</code>, <code>SettingsRepository</code>, and the Foreground Service into <code>AppContainer</code> lets users inspect <code>HomeScreen</code>, manage filtered <code>HistoryScreen</code> manifests, tune band/chunk/theme preferences in <code>SettingsScreen</code>, and view strictly OS-reported link metrics (never simulated) in <code>DiagnosticsScreen</code> without interrupting active transfers.</li>
+    </ol>
+
+    <figure class="span-all">
+      <img src="figures/fig7_qr_ui_flow.png" alt="Phase 6 Out-of-Band CameraX QR Pairing and Shared AppContainer UI Flow" />
+      <figcaption>Fig. 7. Phase&nbsp;6 offline CameraX QR pairing pipeline and shared <code>AppContainer</code> Material&nbsp;3 screen architecture.</figcaption>
+    </figure>
+
     <h2 class="ieee-sec">V. Implementation Status &amp; Verification</h2>
     <p class="no-indent">
-      OmniShare is built with Kotlin, Jetpack Compose, Material&nbsp;3, Coroutines, Room, and CameraX targeting Android SDK&nbsp;35 (<code>minSdk&nbsp;26</code>, Gradle&nbsp;8.14.3, JDK&nbsp;21). Through Phase&nbsp;5, the application compiles cleanly with <strong>0 Android Lint errors</strong> and passes <strong>28/28 JVM unit tests</strong> (Table&nbsp;II).
+      OmniShare is built with Kotlin, Jetpack Compose, Material&nbsp;3, Coroutines, Room, and CameraX targeting Android SDK&nbsp;35 (<code>minSdk&nbsp;26</code>, Gradle&nbsp;8.14.3, JDK&nbsp;21). Through Phase&nbsp;6, the application compiles cleanly with <strong>0 Android Lint errors</strong> and passes <strong>31/31 JVM unit tests</strong> (Table&nbsp;II).
     </p>
 
     <div class="table-wrap">
-      <div class="table-caption">Table II<br />Verified Phase 1&ndash;5 Build and Automated Test Summary</div>
+      <div class="table-caption">Table II<br />Verified Phase 1&ndash;6 Build and Automated Test Summary</div>
       <table class="ieee-table">
         <colgroup>
           <col style="width: 46%;" />
@@ -462,16 +478,21 @@
             <td>Mutual TLS&nbsp;1.3 file transfer, replay reject, TTL expiry</td>
           </tr>
           <tr>
+            <td><code>PairingQrCodecTest</code></td>
+            <td>3 / 3</td>
+            <td>QR encode/decode, expiry reject, ZXing matrix &amp; peer match</td>
+          </tr>
+          <tr>
             <td><strong><code>lintDebug</code> &amp; <code>assembleDebug</code></strong></td>
             <td><strong>Pass</strong></td>
-            <td><strong>0 Lint errors; 19.8&nbsp;MB APK (<code>0.5.0-security</code>)</strong></td>
+            <td><strong>0 Lint errors; 20.0&nbsp;MB APK (<code>0.6.0-qr-ui</code>)</strong></td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <p>
-      In Phase&nbsp;4, <code>OstpEndToEndTransferTest</code> simulates an interrupted 9-chunk file with chunks <code>0..4</code> saved in a <code>.part</code> file, resumes with the same <code>transferId</code>, and confirms that <em>only</em> missing chunks <code>5..8</code> are transmitted. In Phase&nbsp;5, <code>TlsSocketFactoryTest</code> and <code>OstpSecuritySessionTest</code> verify real loopback mutual TLS&nbsp;1.3 connections (<code>protocol == "TLSv1.3"</code>), prove that mismatched certificate pins immediately abort handshakes, confirm bit-exact encrypted file transfer with matching SAS codes, and verify that duplicate sequence frames or expired sessions are rejected cleanly. Earlier Phase&nbsp;2 deployment (<code>0.2.0-poc</code>) was also verified via in-place <code>adb install -r</code> onto a physical Samsung <code>SM_A266B</code> (Android SDK&nbsp;37).
+      In Phase&nbsp;6, <code>PairingQrCodecTest</code> validates round-trip payload encoding with URL-escaped device names, strict rejection of expired or corrupted QR strings, valid square ZXing matrix generation, and MAC-first / name-fallback peer lookup (<code>3/3</code> passing alongside <code>28/28</code> core transfer and TLS&nbsp;1.3 security tests). Earlier Phase&nbsp;2 deployment (<code>0.2.0-poc</code>) was also verified via in-place <code>adb install -r</code> onto a physical Samsung <code>SM_A266B</code> (Android SDK&nbsp;37).
     </p>
 
     <div class="table-wrap">
@@ -517,13 +538,13 @@
           </tr>
           <tr>
             <td>6</td>
-            <td>CameraX Pairing QR, history &amp; diagnostics UI</td>
-            <td>Planned next</td>
+            <td>CameraX Pairing QR, Home, History, Diagnostics, Settings</td>
+            <td><strong>Built (31/31 tests)</strong></td>
           </tr>
           <tr>
             <td>7</td>
             <td>Chunk/Zstd tuning &amp; 5&ndash;100&nbsp;m field benchmarks</td>
-            <td>Planned</td>
+            <td>Planned next</td>
           </tr>
           <tr>
             <td>8</td>
@@ -583,7 +604,7 @@
 
     <h2 class="ieee-sec">VII. Conclusion</h2>
     <p class="no-indent">
-      OmniShare shows how a clean seven-layer Android design and the OSTP v1 binary protocol make fast, reliable, and secure offline device-to-device file transfer practical without routers or internet servers. With Phases&nbsp;0&ndash;5 complete, the platform combines Wi-Fi Direct discovery, interface-bound sockets, 256&nbsp;KB CRC-32/SHA-256 streaming, Room-backed selective chunk resume, Foreground Service protection, mutual TLS&nbsp;1.3 encryption with ephemeral EC&nbsp;P-256 certificates, SAS verification, and monotonic replay guards (28/28 unit tests, 0&nbsp;Lint errors). Next milestones will add CameraX QR pairing and polished diagnostics UI (Phase&nbsp;6), performance tuning and full two-phone field benchmarks (Phase&nbsp;7), and optional Wi-Fi Aware support (Phase&nbsp;8).
+      OmniShare shows how a clean seven-layer Android design and the OSTP v1 binary protocol make fast, reliable, and secure offline device-to-device file transfer practical without routers or internet servers. With Phases&nbsp;0&ndash;6 complete, the platform combines Wi-Fi Direct discovery, CameraX QR certificate pairing, interface-bound sockets, 256&nbsp;KB CRC-32/SHA-256 streaming, Room-backed selective chunk resume, Foreground Service protection, mutual TLS&nbsp;1.3 encryption with ephemeral EC&nbsp;P-256 certificates, and complete Material&nbsp;3 controls (31/31 unit tests, 0&nbsp;Lint errors). Next milestones focus on chunk/compression tuning and full two-phone field benchmarks (Phase&nbsp;7) followed by optional Wi-Fi Aware support (Phase&nbsp;8).
     </p>
 
     <h2 class="ieee-sec">References</h2>

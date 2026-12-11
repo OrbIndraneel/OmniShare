@@ -61,6 +61,7 @@ class WifiDirectTransport(
     val thisDevice: StateFlow<DiscoveredPeer?> = _thisDevice.asStateFlow()
 
     private val _peers = MutableStateFlow<List<DiscoveredPeer>>(emptyList())
+    val peers: StateFlow<List<DiscoveredPeer>> = _peers.asStateFlow()
 
     private val _connectionState = MutableStateFlow(ConnectionState.DISCONNECTED)
     private val _linkInfo = MutableStateFlow<LinkInfo?>(null)

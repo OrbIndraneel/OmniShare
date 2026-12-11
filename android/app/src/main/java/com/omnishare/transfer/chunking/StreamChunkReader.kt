@@ -2,6 +2,7 @@ package com.omnishare.transfer.chunking
 
 import com.omnishare.transfer.integrity.IntegrityVerifier
 import java.io.InputStream
+import java.util.zip.CRC32
 
 object StreamChunkReader {
 
@@ -17,18 +18,18 @@ object StreamChunkReader {
     }
 
     /**
-     * Streams chunks of exact [chunkSize] (except possibly the final chunk) from [input].
-     * Ensures full reads across underlying buffered stream boundaries.
-     * When [shouldInclude] returns false for an index, skips allocation and CRC-32 work.
+     * Streams chunks using a single reusable buffer and reusable CRC32 instance without
+     * copying per-chunk arrays unless needed by the caller.
      */
-    inline fun readChunks(
+    inline fun readChunkSlices(
         input: InputStream,
         chunkSize: Int = DEFAULT_CHUNK_SIZE,
         shouldInclude: (chunkIndex: Int) -> Boolean = { true },
-        onChunk: (chunkIndex: Int, data: ByteArray, crc32: Long) -> Unit
+        onSlice: (chunkIndex: Int, buffer: ByteArray, length: Int, crc32: Long) -> Unit
     ): Int {
         require(chunkSize > 0) { "chunkSize must be positive" }
         val buffer = ByteArray(chunkSize)
+        val crc = CRC32()
         var chunkIndex = 0
 
         while (true) {
@@ -41,13 +42,25 @@ object StreamChunkReader {
             if (filled == 0) break
 
             if (shouldInclude(chunkIndex)) {
-                val chunkBytes = if (filled == chunkSize) buffer.copyOf() else buffer.copyOf(filled)
-                val crc = IntegrityVerifier.computeCrc32(chunkBytes)
-                onChunk(chunkIndex, chunkBytes, crc)
+                val checksum = IntegrityVerifier.computeCrc32Reusable(crc, buffer, 0, filled)
+                onSlice(chunkIndex, buffer, filled, checksum)
             }
             chunkIndex++
         }
 
         return chunkIndex
+    }
+
+    /**
+     * Convenience wrapper emitting owned per-chunk [ByteArray] copies for tests and consumers
+     * retaining chunk buffers asynchronously.
+     */
+    inline fun readChunks(
+        input: InputStream,
+        chunkSize: Int = DEFAULT_CHUNK_SIZE,
+        shouldInclude: (chunkIndex: Int) -> Boolean = { true },
+        onChunk: (chunkIndex: Int, data: ByteArray, crc32: Long) -> Unit
+    ): Int = readChunkSlices(input, chunkSize, shouldInclude) { index, buffer, length, crc ->
+        onChunk(index, buffer.copyOf(length), crc)
     }
 }

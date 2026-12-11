@@ -218,13 +218,41 @@ object OstpPayloads {
         )
     }
 
-    fun encodeDataChunk(p: DataChunkPayload): ByteArray = encode { out ->
-        writeString(out, p.transferId)
-        out.writeInt(p.chunkIndex)
-        out.writeInt(p.crc32.toInt())
-        out.writeInt(p.uncompressedLength)
-        out.writeInt(p.data.size)
-        out.write(p.data)
+    fun encodeDataChunk(p: DataChunkPayload): ByteArray =
+        encodeDataChunkSlice(
+            transferId = p.transferId,
+            chunkIndex = p.chunkIndex,
+            crc32 = p.crc32,
+            uncompressedLength = p.uncompressedLength,
+            data = p.data,
+            offset = 0,
+            length = p.data.size
+        )
+
+    /**
+     * Pre-sizes [ByteArrayOutputStream] cleanly to avoid repeated internal array doublings.
+     */
+    fun encodeDataChunkSlice(
+        transferId: String,
+        chunkIndex: Int,
+        crc32: Long,
+        uncompressedLength: Int,
+        data: ByteArray,
+        offset: Int = 0,
+        length: Int = data.size
+    ): ByteArray {
+        val idBytes = transferId.toByteArray(StandardCharsets.UTF_8)
+        val baos = ByteArrayOutputStream(20 + idBytes.size + length)
+        DataOutputStream(baos).use { out ->
+            out.writeInt(idBytes.size)
+            out.write(idBytes)
+            out.writeInt(chunkIndex)
+            out.writeInt(crc32.toInt())
+            out.writeInt(uncompressedLength)
+            out.writeInt(length)
+            out.write(data, offset, length)
+        }
+        return baos.toByteArray()
     }
 
     fun decodeDataChunk(bytes: ByteArray): DataChunkPayload = decode(bytes) { input ->

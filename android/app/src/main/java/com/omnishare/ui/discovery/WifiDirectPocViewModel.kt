@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
 
 class WifiDirectPocViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val transport = (application as OmniShareApplication).container.wifiDirectTransport
+    private val container = (application as OmniShareApplication).container
+    private val transport = container.wifiDirectTransport
     private val coordinator = PocConnectionCoordinator(transport, viewModelScope)
 
     val isSupported: Boolean = transport.isSupported()

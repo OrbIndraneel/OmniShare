@@ -16,6 +16,17 @@ object IntegrityVerifier {
         return crc.value
     }
 
+    fun computeCrc32Reusable(
+        crc: CRC32,
+        data: ByteArray,
+        offset: Int = 0,
+        length: Int = data.size
+    ): Long {
+        crc.reset()
+        crc.update(data, offset, length)
+        return crc.value
+    }
+
     /**
      * Streams [input] in 64 KB blocks to compute total byte length and SHA-256 hex digest
      * without loading large files into RAM.
